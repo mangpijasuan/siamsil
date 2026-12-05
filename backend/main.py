@@ -25,8 +25,13 @@ async def lifespan(app: FastAPI):
     # Construct the read-only language adapter without forcing a database query.
     # Readiness performs dependency checks and reports a degraded state instead
     # of preventing the process from exposing its liveness endpoint.
-    get_settings()
+    settings = get_settings()
     get_engine()
+    if settings.owner_review_enabled:
+        # Refuse to start when the owner role is held by anyone but the pinned owner (zero holders is fine).
+        from identity.service import get_identity_service
+
+        get_identity_service().verify_owner_holders()
     # Zomi word completion counts the Bible text once (about two seconds); do it off the request path.
     threading.Thread(target=get_zomi_words().warm, name="zomi-words", daemon=True).start()
     yield
@@ -53,6 +58,11 @@ app.add_middleware(
 
 for module in (dictionary, bible, translate, learning, search, ai, words, languages, identity, speech):
     app.include_router(module.router, prefix="/api/v1")
+
+if settings.owner_review_enabled:
+    from owner_review.router import router as owner_review_router
+
+    app.include_router(owner_review_router, prefix="/api/v1")
 
 
 def readiness_payload() -> tuple[dict[str, Any], bool]:

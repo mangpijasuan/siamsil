@@ -32,6 +32,13 @@ Reviewer and approver codes are checked against the private roster (corpus_revie
 The project owner (roster role `owner`, docs/GOVERNANCE.md) may approve their own review or correction; such an
 approval or revision carries `"approval": "owner_sole"`. Nobody else may.
 
+A fifth kind, `deferral`, records the owner postponing a sense (Owner Review Center decision D3,
+docs/SZSD_OWNER_REVIEW_CENTER_V1.md):
+   {"kind": "deferral", "sense_id": "...", "approver": "O01", "approved_on": "...", "recorded_at": "...Z",
+    "reason": "...", "approval": "owner_sole", "batch": "...", "notes": ""}
+Only the owner can defer. A deferral changes no review status; `deferred_senses` reports the senses
+whose latest record is a deferral. Files without deferrals read and decide exactly as before.
+
 Corrections become text only through a third record, in reviews/dictionary-revisions.jsonl: a lead
 editor who did not propose it approves one reviewer's fix, and the revision records the Zomi before
 and after, who proposed it, and who approved it.
@@ -76,6 +83,7 @@ REQUIRED = {
     "approval": ("sense_id", "decision", "approver", "approved_on"),
     "revision": ("sense_id", "before", "after", "proposed_by", "approver", "approved_on"),
     "declined": ("sense_id", "after", "approver", "approved_on"),
+    "deferral": ("sense_id", "approver", "approved_on", "reason"),
 }
 # Database review_status for each decision status (models/dictionary.py REVIEW_STATUSES).
 REVIEW_STATUS = {
@@ -113,6 +121,8 @@ def validate(record: dict) -> list[str]:
         return errors
     if kind != "review" and record.get("approval") not in (None, OWNER_SOLE):
         errors.append(f"approval, when given, must be {OWNER_SOLE}")
+    if kind == "deferral" and record.get("approval") != OWNER_SOLE:
+        errors.append(f"only the owner can defer a sense, marked {OWNER_SOLE}")
     if not SENSE_ID.match(str(record["sense_id"])):
         errors.append("sense_id must look like ZD-000123 or ZS-000123")
     if kind == "review":
@@ -134,7 +144,7 @@ def validate(record: dict) -> list[str]:
             errors.append("approver must be a roster code such as E01, not a name")
         if same_text(record["before"], record["after"]):
             errors.append("the correction does not change the Zomi")
-    elif kind == "declined":
+    elif kind in ("declined", "deferral"):
         if not CODE.match(str(record["approver"])):
             errors.append("approver must be a roster code such as E01, not a name")
     else:
@@ -165,6 +175,14 @@ def load(path: Path) -> list[dict]:
                 raise ValueError(f"{path.name} line {number}: {'; '.join(problems)}")
             records.append(record)
     return records
+
+
+def deferred_senses(records: list[dict]) -> set[str]:
+    """Senses whose latest record, in file order, is a deferral. Any later record about the sense lifts it."""
+    latest: dict[str, str] = {}
+    for record in records:
+        latest[record["sense_id"]] = kind_of(record)
+    return {sense for sense, kind in latest.items() if kind == "deferral"}
 
 
 @dataclass

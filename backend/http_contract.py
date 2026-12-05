@@ -11,6 +11,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from owner_review import PRIVACY_HEADERS, is_owner_path
+
 logger = logging.getLogger("siamsil.api")
 
 REQUEST_ID_HEADER = "X-Request-ID"
@@ -37,6 +39,14 @@ def error_payload(
     if details:
         error["details"] = details
     return {"error": error}
+
+
+def private_if_owner(request: Request, response):
+    """Owner Review Center responses are never cached, indexed or referred, whatever their status."""
+    if is_owner_path(request.url.path):
+        for name, value in PRIVACY_HEADERS.items():
+            response.headers[name] = value
+    return response
 
 
 def access_logger() -> logging.Logger:
@@ -80,10 +90,21 @@ def install_http_contract(app: FastAPI) -> None:
         started = time.perf_counter()
         status = 500
         try:
-            response = await call_next(request)
+            try:
+                response = await call_next(request)
+            except Exception as exc:
+                if not is_owner_path(request.url.path):
+                    raise
+                # Owner routes handle their own failures: only the class and request id are logged, never the
+                # message or traceback, which can carry dictionary text. Nothing is re-raised to the server's logger.
+                logger.error("Unhandled owner API error request_id=%s type=%s", request.state.request_id, type(exc).__name__)
+                response = JSONResponse(
+                    status_code=500,
+                    content=error_payload(request, code="internal_error", message="An unexpected error occurred."),
+                )
             status = response.status_code
             response.headers[REQUEST_ID_HEADER] = request.state.request_id
-            return response
+            return private_if_owner(request, response)
         finally:
             # Privacy: log the route pattern only, never query strings or bodies.
             log.info(
@@ -98,7 +119,7 @@ def install_http_contract(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def handle_http_exception(request: Request, exc: StarletteHTTPException):
         message = exc.detail if isinstance(exc.detail, str) else "The request could not be completed."
-        return JSONResponse(
+        return private_if_owner(request, JSONResponse(
             status_code=exc.status_code,
             content=error_payload(
                 request,
@@ -106,7 +127,7 @@ def install_http_contract(app: FastAPI) -> None:
                 message=message,
             ),
             headers=exc.headers,
-        )
+        ))
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation_exception(request: Request, exc: RequestValidationError):
@@ -118,7 +139,7 @@ def install_http_contract(app: FastAPI) -> None:
             }
             for error in exc.errors()
         ]
-        return JSONResponse(
+        return private_if_owner(request, JSONResponse(
             status_code=422,
             content=error_payload(
                 request,
@@ -126,17 +147,20 @@ def install_http_contract(app: FastAPI) -> None:
                 message="The request contains invalid or missing values.",
                 details=details,
             ),
-        )
+        ))
 
     @app.exception_handler(Exception)
     async def handle_unexpected_exception(request: Request, exc: Exception):
         request_id = getattr(request.state, "request_id", None)
-        logger.exception("Unhandled API error request_id=%s", request_id, exc_info=exc)
-        return JSONResponse(
+        if is_owner_path(request.url.path):
+            logger.error("Unhandled owner API error request_id=%s type=%s", request_id, type(exc).__name__)
+        else:
+            logger.exception("Unhandled API error request_id=%s", request_id, exc_info=exc)
+        return private_if_owner(request, JSONResponse(
             status_code=500,
             content=error_payload(
                 request,
                 code="internal_error",
                 message="An unexpected error occurred.",
             ),
-        )
+        ))

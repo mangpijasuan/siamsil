@@ -576,6 +576,7 @@ def write_revision(db, sense: str, after: str) -> None:
     if explanation.strip():
         db.execute(text("UPDATE dictionary_senses SET explanation_ctd = :text WHERE id = :id"),
                    {"text": explanation.strip(), "id": sense})
+    db.execute(text("UPDATE dictionary_senses SET row_version = row_version + 1 WHERE id = :id"), {"id": sense})
 
 
 def apply_revisions(db, revisions: dict[str, dict]) -> dict[str, int]:
@@ -602,7 +603,10 @@ def apply_revisions(db, revisions: dict[str, dict]) -> dict[str, int]:
             continue
         # A reviewer wrote the correction and a lead editor approved it: two people, or the owner alone
         # (approval owner_sole in the revision record).
-        db.execute(text("UPDATE dictionary_senses SET review_status = 'approved', status = 'approved' WHERE id = :id"),
+        # row_version goes up whenever a sense really changes, so the Owner Review Center's conflict check sees it.
+        db.execute(text("UPDATE dictionary_senses SET review_status = 'approved', status = 'approved', "
+                        "row_version = row_version + 1 WHERE id = :id "
+                        "AND (review_status IS DISTINCT FROM 'approved' OR status IS DISTINCT FROM 'approved')"),
                    {"id": sense})
     db.flush()
     return counts
@@ -622,7 +626,9 @@ def cmd_apply(args: argparse.Namespace) -> int:
         for sense, decision in decisions.items():
             review_status = dr.REVIEW_STATUS[decision.status]
             status = {"approved": "approved", "rejected": "rejected"}.get(review_status, "in_review")
-            db.execute(text("UPDATE dictionary_senses SET review_status = :review, status = :status WHERE id = :id"),
+            db.execute(text("UPDATE dictionary_senses SET review_status = :review, status = :status, "
+                            "row_version = row_version + 1 WHERE id = :id "
+                            "AND (review_status IS DISTINCT FROM :review OR status IS DISTINCT FROM :status)"),
                        {"review": review_status, "status": status, "id": sense})
             counts[decision.status] = counts.get(decision.status, 0) + 1
         if args.dry_run:

@@ -26,6 +26,8 @@ def get_database_engine() -> Engine | None:
     return create_engine(
         sqlalchemy_database_url(settings.database_url),
         pool_pre_ping=True,
+        # A database error must never carry bound values (they can be dictionary text) into a log or response.
+        hide_parameters=True,
         pool_size=settings.database_pool_size,
         max_overflow=settings.database_max_overflow,
         connect_args={"connect_timeout": settings.database_connect_timeout_seconds},

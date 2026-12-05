@@ -1,6 +1,6 @@
 # SZSD Owner Review Center v1.0: architecture and design
 
-Status: **DESIGN FOR INDEPENDENT REVIEW. Nothing in this document is built.** No code, migration, route, dependency or deployment accompanies it, and implementation does not start until the architecture, security model, data boundaries and acceptance criteria are approved.
+Status: **DESIGN APPROVED by the owner (D1–D9, 2026-12-04; section 19, D10–D12 approved). RC-1 (the data layer), RC-2 (owner role and read-only API) and RC-3 (owner writes) are implemented; RC-4 onward is not.** See section 16 for what exists. No UI, deployment or real-data access exists.
 
 Tags used throughout: **[Existing]** is verified in the repository at `a6435bf`. **[Proposed]** is new and needs approval. **[Decision]** is an open question for the owner.
 
@@ -94,7 +94,8 @@ Approve, reject and revise map to existing kinds (`approval` approve or reject, 
 | Method and path | Purpose |
 |---|---|
 | `GET /summary` | Progress counts by review status, source, POS, letter |
-| `GET /senses?cursor&limit&q&review_status&status&source&pos&issue&sort` | Keyset-paginated list; `limit` max 100 |
+| `GET /senses?cursor&limit&review_status&status&source&pos&issue&sort` | Keyset-paginated list by non-text filters only; `limit` max 100; **no text in the URL** (amended in section 19; a `q` parameter is refused) |
+| `POST /senses/search` | Text-bearing search with the query in the JSON body only, same filters, `limit` max 100, signed opaque cursor (section 19.3) |
 | `GET /entries/{id}` | One entry with its senses, equivalents, examples, open issues, rights summary, `row_version`, `content_hash` |
 | `GET /senses/{id}` | One sense with the same detail and its revision history |
 | `PATCH /senses/{id}` and `/entries/{id}` | Edit allow-listed fields; requires `expected_row_version`; writes a revision |
@@ -108,7 +109,7 @@ Rules: Pydantic models with `extra="forbid"` and an explicit field allow-list (n
 1. **Identity provider.** One OIDC provider must be chosen and configured; none exists today **[Decision D5]**. The identity provider authenticates; it does not authorize.
 2. **Owner role.** Add an `owner` role to `user_roles`. It is not grantable through the administrator role-assignment endpoint. It is bound by configuration to **one pinned OIDC subject** (`SIAMSIL_OWNER_OIDC_SUBJECT`) and one roster code (`SIAMSIL_OWNER_ROSTER_CODE=O01`); the backend refuses to start the Review Center if either is missing, or if more than one account holds the role. A `reviewer`, `editor` or `administrator` is not enough.
 3. **Deny by default.** The Review Center router is built with a router-level `Depends(require_owner)`, so a route cannot be added without it. A test introspects every route under `/api/v1/owner/` and fails if one lacks the dependency. With the feature flag off, the router is not mounted and the paths return 404.
-4. **Sessions (BFF).** The Next.js layer performs the OIDC authorization-code flow with PKCE, stores the session in an encrypted `HttpOnly; Secure; SameSite=Strict` cookie with a short idle timeout and absolute lifetime, rotates it at login, and revokes it at logout. The backend independently verifies the access token and the owner role on **every** request; it never trusts the BFF or the UI.
+4. **Sessions (BFF).** The Next.js layer performs the OIDC authorization-code flow with PKCE and keeps the session **on the server**: the browser holds only an opaque, random session identifier in a `__Host-` `HttpOnly; Secure; SameSite=Strict` cookie, with a short idle timeout and an absolute lifetime. Tokens, and everything else about the session, stay server-side and can be revoked. Details, the store and the OIDC callback cookie are in section 19.3 (amended after review; this replaces the earlier wording that put the session in an encrypted cookie).
 5. **State-changing requests** require the session cookie, a custom header and a matching `Origin`; GET routes never change state.
 6. **Step-up for decisions.** Decisions and edits are bound to `expected_row_version` and `content_hash`; a missing or stale value is rejected, never defaulted.
 7. **Rate limits** per session on every route, tighter on decisions, so a stolen session cannot scrape quickly.
@@ -178,9 +179,11 @@ Edit and revise, side by side:
 | equivalents   : ...                                | equivalents   : [ editable rows ]  |
 | examples      : ...                                | examples      : [ editable rows ]  |
 +-----------------------------------------------------+------------------------------------+
-| Changed fields are highlighted. Reason [______]   [Cancel]  [Save as revision + approve]  |
+| Changed fields are highlighted. Reason [______]   [Cancel]  [Save as revision]                |
 +--------------------------------------------------------------------------------------------+
 ```
+
+Saving a revision never approves it: approval is a separate, explicit step on the new content (section 19.5).
 
 History drawer: reverse-chronological revisions and decisions (kind, date, actor O01, reason, field-level before and after), plus the audit events for the target. Dashboard strip: counts per state, per source and per POS, no dictionary text.
 
@@ -188,9 +191,11 @@ History drawer: reverse-chronological revisions and decisions (kind, date, actor
 
 `j` / `k` next or previous sense, `/` focus search, `a` approve, `r` reject, `d` defer, `e` edit, `h` history, `[` and `]` previous or next entry, `?` shortcuts, `Esc` closes dialogs. Shortcuts are inactive while typing in a field; reject and defer require a reason before they submit; an approval of an edited sense requires the edit to be saved first.
 
+Amended after review (section 19.6): single-character shortcuts are **off by default** and can be turned on or remapped in settings (WCAG 2.1.4); they never fire inside an editable control; every shortcut that decides opens the same confirmation dialog and never submits silently.
+
 ### 8.5 Workflows
 
-1. **Triage queue:** filter `Unreviewed`, open the first sense, decide, and the next sense opens automatically.
+1. **Triage queue:** filter `Unreviewed`, open the first sense, decide, and **after a successful write** the next sense opens (never after a failed or conflicting one).
 2. **Edit and approve:** edit fields, review the side-by-side diff, save as a revision, then approve the new content hash.
 3. **Stale resolution:** a stale banner shows what changed since the decision and offers re-review.
 4. **Defer and return:** deferred senses leave the main queue and appear under the Deferred filter.
@@ -276,7 +281,7 @@ All tests use synthetic fixtures. Sockets are blocked in backend tests.
 |---|---|---|
 | RC-0 | This design reviewed and approved | owner approval |
 | RC-1 | Migration (row versions, decision and revision tables, triggers); repository layer; contract-parity import and export; unit tests | tests pass on synthetic data |
-| RC-2 | Owner role, startup checks, owner-only router, read endpoints, authorization and privacy tests | authz matrix green |
+| RC-2 | Owner role, startup checks, owner-only router, read endpoints including `POST /senses/search`, `hide_parameters` and the traceback-logging fix, authorization and privacy tests | authz matrix green |
 | RC-3 | Write endpoints, state machine, concurrency and stale tests | concurrency tests green |
 | RC-4 | Frontend shell: OIDC BFF session, list, filters, search, detail | local verification with synthetic data |
 | RC-5 | Edit, side-by-side diff, decisions, keyboard flows, history, progress | screenshots and keyboard review |
@@ -298,6 +303,9 @@ All tests use synthetic fixtures. Sockets are blocked in backend tests.
 | D7 | **Hosted use of `needs_review` dictionary text:** the owner reviewing text inside an authenticated tool is not public display, but the rights register has no use called review | Record an owner decision that internal owner review is permitted and distinct from `display` |
 | D8 | **`published` handling:** read-only in v1 | Approve |
 | D9 | **Reasons:** required for reject and defer; optional for approve | Approve |
+| D10 | **Headword collision:** refuse the edit; no automatic merge or deletion | **Approved by the owner (confirmed at the independent review)** |
+| D11 | **Where the BFF keeps sessions** (section 19.3) | In-process on one private server for v1, behind an interface; decide before RC-4 |
+| D12 | **Route-group layout approach** (section 19.2) | One root layout, a public shell group and a private group; decide before RC-4 |
 
 ### 14.2 Dependencies and tracked gates (parallel; they do not block synthetic development)
 
@@ -323,6 +331,55 @@ All tests use synthetic fixtures. Sockets are blocked in backend tests.
 
 O01 remains the sole required linguistic authority. Linguistic approval is not rights clearance and approves no use. No publishing or release is possible from the Review Center, and the protected release workflow stays paused. The current 50K dictionary stays the build input until the SZSD master completes the approved cutover. No AI assistance is included; any later suggestions must be proposals, disabled by default, and may not process restricted text with an external provider. No restricted raw data was accessed to produce this design, and development uses synthetic fixtures only.
 
+## 16. Implementation status
+
+### 16.1 Owner decisions recorded (2026-12-04)
+
+D1 to D9 were approved as recommended: D1 local or private first, never the public API until the data gates are met; D2 PostgreSQL is the one decision store with JSON-lines export; D3 a `deferral` record kind; D4 one pinned OIDC subject bound to O01; D5 an OIDC provider is still to be chosen (needed from RC-4); D6 a server-side session; D7 internal owner review is distinct from `display` (to be recorded in the rights policy before real data); D8 `published` is read-only; D9 reasons required for reject and defer.
+
+### 16.2 RC-1: data layer (built, development only)
+
+| Item | Where |
+|---|---|
+| Migration `20261204_0007` (reversible; upgrade, downgrade and upgrade verified; `alembic check` clean) | `backend/migrations/versions/` |
+| `row_version` on senses and entries; `dictionary_review_records` and `dictionary_revisions` tables; append-only triggers on both and on `audit_events` | migration and `backend/models/dictionary_review.py` |
+| Repository: content hash, sense snapshot, import and export parity for the two existing decision files (`reviews` and `revisions` histories), owner-only decision records validated against the contract and bound to row version and content hash, sense edits with revisions that are atomic | `backend/dictionary/review_repository.py` |
+| `deferral` kind in the existing contract (old files load and decide unchanged) | `ml_pipeline/scripts/dictionary_reviews.py` |
+| Import and export command | `backend/scripts/dictionary_review_records.py` |
+| Tests: 48 new, on synthetic data, including concurrency, lock-timeout and contract-parity tests | `backend/tests/test_dictionary_review_records.py` |
+
+### 16.3 Deviations and findings from building it
+
+1. **Entry editing is deferred to RC-3.** Changing a headword changes `match_key`, which can collide with another entry, and the existing rule is that nothing is merged automatically. A collision needs an owner rule first (new decision **D10**). RC-1 edits senses only; the revisions table already supports entries.
+2. **The new records table references `review_imports`**, the same import log the corpus decisions use. That keeps one provenance log, but it means `TRUNCATE review_imports` now also needs the new table; the one existing test that does so was updated.
+3. **`audit_events` is now append-only by trigger.** One existing test deleted its own audit rows and now lifts the trigger for that cleanup. No application code updated or deleted audit rows.
+4. **The reject mapping.** The existing contract judges the Zomi, so an owner rejection will be written as a `review` of `wrong` plus an owner `approval` of `reject` (RC-3); the reason goes in `notes`.
+5. **Search indexes** (trigram) move to RC-2 with the read endpoints, so RC-1 does not require the `pg_trgm` extension. Only a btree index on review state was added.
+6. **A privacy test caught a real defect during RC-1:** an error message echoed a caller-supplied field name. It no longer does, and the test stays.
+7. **Not yet done:** the state machine that chooses `status` and `review_status` for each decision (RC-3), the owner role and routes (RC-2), `hide_parameters` on the engine and the traceback logger fix (RC-2, before any real data), and everything in the UI.
+
+### 16.4 Changes made after the automated review of the RC-1 pull request
+
+An automated security review of the RC-1 PR raised 15 findings; each was checked against the code and tested. Thirteen led to changes:
+
+1. **Two histories.** The existing workflow keeps two decision files, so a single global history could not import both. Records now carry a `stream` (`reviews` or `revisions`) with their own order, and import and export work per file.
+2. **Decisions are validated against the full contract** before they are stored (`validate_record`), and a test checks that it accepts and refuses exactly what `dictionary_reviews.validate` does.
+3. **An imported `owner_sole` record must name the configured owner.** The file contract alone checks only the marker and the roster-code shape.
+4. **Legacy tools bump the row version** whenever they really change a sense (`apply`, `write_revision`), so the conflict check sees their changes; unchanged senses are not bumped.
+5. **A published sense takes no decision** as well as no edit.
+6. **Edits are all or nothing.** Every value is validated before anything changes, and the change runs in a savepoint.
+7. **Deleting a user still works.** The two tables that point at users with `ON DELETE SET NULL` use a guard that allows that single update (actor cleared, nothing else changed) and still refuses every other change.
+8. **An edit cannot leave a sense with no Zomi.** Zomi added to a sense that had none is kept in the revision but cannot be a contract `revision` record (the contract needs a non-empty `before`); the audit event says so.
+9. **Lock waits are bounded** (`lock_timeout`, reported as `ReviewBusy`) instead of waiting forever.
+10. **The command-line export is safer:** a private temporary file (mode 0600 for a new file), an atomic replace, and the read and write held under one folder lock so an older read cannot replace a newer export.
+11. **The migration uses plain written-out SQL** instead of statements built from table names (this had been flagged as a SQL-injection pattern; the names were constants, but the form is now unambiguous).
+12. **A separator mismatch** with the legacy tools (`" ; "` against `"; "`) was found while writing the legacy-compatibility test and fixed.
+13. **The locked sense is re-read explicitly** (`populate_existing`). A mutation test showed SQLAlchemy already refreshes on `FOR UPDATE`, so this is defence in depth, kept with its regression test.
+
+Two findings were examined and not changed:
+
+- **A shorter, older file imports as a no-op** rather than an error. This matches the corpus-decision importer, and once PostgreSQL is the store (D2) the files are exports, so an older copy is harmless.
+- **The legacy export still holds deferred senses out of batches.** Deferred senses are meant to leave the main queue until the deferral is lifted, and the legacy command is retired for dictionary review after the D2 cutover.
 
 ## 17. Siamsil Studio visual direction — owner-approved, design review pending
 
@@ -407,3 +464,153 @@ Review scope: design amendment 0d0eba868 and RC-1 documentation at 76b54a38. Thi
 Public UI audit remains source-only and separate from Studio implementation. No public UI refactor authorized by this review. Six viewport/theme screenshots and accessibility evidence are required in RC-5/6, not claimed here.
 
 Reconciliation: preserve section 16 verbatim on the stacked branch; synchronize section 17 and this review. Branch ancestry must still be reconciled by the maintainer (merge/rebase design base into RC-1 without losing section 16); do not force-push or merge either PR as part of this review. Independent non-author review remains required.
+
+## 19. Independent review of RC-0, RC-1 and the Studio amendments (2026-12-04)
+
+**Who reviewed what.** This review was done by Claude Code. It is independent of the author of sections 17 and 18, which it reviews. It is **not independent of the author of RC-0 and RC-1** (the same assistant wrote those), so the RC-1 part below is an adversarial re-read, a re-run of the tests and a set of deliberate mutations, plus the automated security review already recorded in section 16.4; a reviewer who did not write RC-1 should still sign off. No frontend code was written, no data was accessed (synthetic fixtures only), nothing was deployed, and no pull request was merged.
+
+**Disposition: sections 17 and 18 are accepted, with the corrections below. RC-2 may start when the owner approves this section.** Where this section differs from section 18, this section is the amendment.
+
+### 19.1 Branch reconciliation (done)
+
+PR #145 had been stacked on a design branch that then moved (two Studio commits) and showed as conflicting. The design branch (`442883e`) was merged into the RC-1 branch with an ordinary merge commit, **no force-push and no history rewritten**. Sections 17 and 18 were word for word identical on both branches, so the RC-1 version of the document was kept and **section 16 and every Studio amendment are preserved**; the only line not carried over is the design branch's old status line, which RC-1 had already updated.
+
+**For the maintainer:** merge #144 first **with a merge commit, not a squash**. A squash of #144 would create a commit that is not an ancestor of #145 and bring the conflict back; if a squash is preferred, merge #145 alone (it contains the design) and close #144.
+
+### 19.2 D10, private route-group layout, and no-store transport
+
+**D10 is decided: refuse a headword collision.** The owner confirmed it at this review. A collision (same normalised headword and part of speech as another entry) refuses the edit with a generic conflict that **names the other entry's id, not its text**. Nothing is merged or deleted automatically. A merge, if ever wanted, is a separate designed feature using the existing `merged` status. Entry changes that alter sense content hashes must, in the same transaction, put each affected sense back in review and raise its row version, so no approval silently outlives the text it approved. Entry editing is RC-3.
+
+**What the source shows (verified):**
+
+| Claim in sections 17 and 18 | Evidence | Result |
+|---|---|---|
+| The root layout wraps every page in `SidebarNav` and `BottomNav` | `frontend/app/layout.tsx` | **Confirmed** |
+| The public API helper revalidates server GETs for 60 seconds | `frontend/lib/api.ts` line 80, `next: { revalidate: 60 }` | **Confirmed** |
+| `BrandWordmark` exists and is the official logo | `frontend/components/BrandWordmark.tsx` (white and navy PNGs used as supplied) | **Confirmed** |
+| Palette tokens (midnight `#051b3b`, French navy `#123a6b`, gold `#e5b522`, dark surface `#0f1d33`) | `frontend/app/siamsil-design.css` | **Confirmed** |
+
+**Additional facts the amendment did not mention, and what follows from them:**
+
+1. **`robots` does not cover a private area yet.** `lib/site.ts` disallows only `/profile`, `/workspace` and `/api/`. A Studio path must be added to the disallow list (and tested), and kept out of the sitemap.
+2. **The root layout injects two inline boot scripts** (`dangerouslySetInnerHTML`, three uses in the app) and the app sets **no Content-Security-Policy**. Studio needs a strict policy, so its inline appearance script needs a per-request nonce or a hash, and its pages must be rendered per request (which they are anyway).
+3. **A route-group move touches every public route.** Putting the shell in a `(public)` group means moving the public route folders under `app/(public)/` (URLs unchanged; `app/api`, `robots.ts`, `sitemap.ts` and the icons stay at the top). That is a large, purely mechanical change. **Recommended (D12):** keep **one root layout** (html, fonts, appearance script, tokens, the shared logo), add `app/(public)/layout.tsx` with `SidebarNav` and `BottomNav`, and put Studio in `app/(studio)/studio/…` with its own private layout. Studio links never appear in public pages. Do the move as its own reviewed change with a before-and-after route-list comparison, so URL parity is proved, not assumed.
+4. **Layout separation is not a security boundary** (section 18 already says so). The boundaries are: the owner-only backend, a request interceptor (Next.js middleware, called `proxy` in newer versions) that redirects unauthenticated `/studio` requests and sets `Cache-Control: no-store, private`, `X-Robots-Tag: noindex, nofollow` and `Referrer-Policy: no-referrer` on every Studio response including errors, and pages and handlers that opt out of caching (`dynamic = "force-dynamic"`, `fetchCache = "force-no-store"`).
+5. **No-store transport.** One server-only module (`import "server-only"`) is the only way Studio talks to the API: `cache: "no-store"`, fixed base URL with path templates (no caller-supplied URLs, so no SSRF), `redirect: "error"`, timeouts, a response size cap, generic error mapping that never echoes an upstream body. A lint rule (`no-restricted-imports`) forbids `lib/api.ts` inside the Studio group, so the 60-second revalidating client cannot be used by mistake. Acceptance: tests for direct navigation, prefetch, flag off (404 for HTML and RSC requests), unauthenticated access, logout then back button (no cached private page; clear client state on `pageshow` when restored), and absence of Studio paths in the build output.
+
+### 19.3 Body-only search and the server-side session
+
+**Search.** Section 18's resolution is accepted and tightened:
+- `POST /api/v1/owner/dictionary/senses/search` takes the text in a **JSON body only**; the BFF endpoint the browser calls is also POST with a body, so the text never reaches a URL, a referrer or the page address. Hosting providers log request lines including query strings, which is the real reason for this rule.
+- **Cursors are opaque and signed**, binding the session, the query hash and an expiry, so a cursor cannot be replayed under another query or session and carries no text.
+- `GET /senses` accepts only enumerated, non-text filters; **unknown query parameters are refused** (`extra="forbid"`), so a text parameter cannot slip into a URL by accident. Both routes: owner-only, no-store, rate-limited, bounded text length and page size, no body logging.
+- **Database logging.** Bound parameters appear in PostgreSQL's own log when statements are logged. The private database must run with statement logging off and parameter logging limited, and this is a deployment checklist item for RC-2, alongside `hide_parameters` on the engine and the traceback-logging fix already required.
+
+**Session.** Server-side opaque session (D6) is accepted with these specifics:
+- Cookie: `__Host-` prefix (Secure, Path `/`, no Domain), `HttpOnly`, `SameSite=Strict`, opaque random identifier.
+- The OIDC redirect back from the provider is a cross-site navigation, so the **state, nonce and PKCE verifier live in a short-lived transient cookie with `SameSite=Lax`**, used once; the Strict session cookie is set after the callback.
+- The session binds **issuer and subject** to the pinned owner; idle and absolute timeouts; at most one or two concurrent sessions; logout and expiry revoke it server-side and clear in-memory drafts.
+- Tokens never reach browser JavaScript, URLs, local or session storage.
+- **Where the session lives is an open decision (D11).** A serverless deployment cannot keep it in memory. For v1, given D1 (local or private first), the simplest safe option is **in-process on one private server behind an interface**, with re-login on restart and a documented single-instance limit; a database-backed store (the existing `user_sessions` table is a candidate) is a later step and adds a trust path that needs its own review.
+- Authentication must not rely on a cognitive test (WCAG 3.3.8); the provider choice (D5) should support password managers or passkeys.
+
+### 19.4 Responsive layout and accessibility
+
+**Breakpoints.** The proposal (three panes at 1200 CSS px and up, two from 768 to 1199, one below 768 and at 320 px or high zoom) is accepted, with these corrections:
+- Decide layout by **available width, not device**; 1440 px at 200% zoom is 720 CSS px and must use one pane.
+- At 1200 px the detail pane is about 640 px wide (1200 less the 240 px and 320 px panes), which is too narrow for a comfortable side-by-side diff. Use a **container query**: side by side only when the detail container is at least about 640 px, otherwise stacked or tabbed. The owner asked for side-by-side, so stacking is a fallback, not the default.
+- Filters in a drawer below 1200; history in a drawer; keep queue position and filters in memory when moving between panes and restore focus on return.
+- Sticky action bars use safe-area insets and reserve scroll padding so a focused control is never hidden (WCAG 2.4.11).
+
+**Measured contrast** (computed from the stylesheet values, WCAG relative luminance):
+
+| Pair | Ratio | Note |
+|---|---|---|
+| Ink `#0b1f3b` on white | 16.49 : 1 | pass |
+| Dark text `#eef3fb` on dark surface `#0f1d33` | 15.15 : 1 | pass |
+| White on French navy `#123a6b` | 11.39 : 1 | pass |
+| Gold `#e5b522` on midnight `#051b3b` | 8.94 : 1 | pass |
+| Gold-soft `#f4ce65` on midnight, and on the dark surface | 11.30 : 1, 11.15 : 1 | pass; the right focus colour on navy |
+| `--ds-gold-ink` `#7a5600` on white | 6.65 : 1 | passes AA; the stylesheet comment says "7:1", which is not accurate |
+| **Light-theme focus `#1b4d8f` on the midnight header** | **2.04 : 1** | **fails 3:1**; on French navy it is **1.36 : 1** |
+| Gold `#e5b522` on white | 1.92 : 1 | never use as text or a focus ring on white |
+
+So the **global light-theme focus ring is invisible on the navy header**. The existing public header already overrides it with gold-soft; the Studio header must do the same, and this is a required test, not an assumption.
+
+**Accessibility additions to section 17:**
+- Mark language: `lang="ctd"` on Zomi text and `lang="en"` on English (WCAG 3.1.2), and test that the font covers the characters in use.
+- Landmarks and headings with labels; `aria-live="polite"` for result counts and `role="alert"` for conflicts and session expiry; error messages that identify the field and suggest the fix (3.3.1, 3.3.3).
+- Dialogs: focus moves into the dialog (to the reason field for reject and defer), is trapped, and returns to the trigger; Escape cancels; confirm is never the first focus for a destructive choice.
+- Status is conveyed by text and icon as well as colour, and still works in forced-colours mode (borders, not background alone).
+- Unsaved edits warn before leaving the page, since drafts are in memory only.
+- Touch targets of 44 px (the minimum requirement is 24 px, 2.5.8); reduced motion; 200% zoom and 320 CSS px reflow without page-level horizontal scrolling (a wide diff scrolls inside its own region).
+
+### 19.5 Editorial decision workflow
+
+The section 18 flow is accepted: **save a revision, then explicitly approve the new content**. Section 8.3 no longer shows a combined "save and approve" button. Additions:
+- **An approval is two records** under the existing contract (the owner's `review` then the owner's `approval`), and a reject is a `review` of `wrong` plus an `approval` of `reject`. They must be written **together**. RC-1 now provides `append_web_records`, which validates, writes all records under the lock against the version and content the owner saw, bumps the row version once, and stores all or none. (This closes a gap found in this review: a single-record primitive could leave an approval half written.)
+- **Idempotency (RC-3):** the key is a client-generated identifier per user action, stored with the decision. A repeat with the same key and the same payload returns the original outcome without writing again; the same key with a different payload is refused. Keys are kept as long as the decision exists. The database needs a unique, nullable `idempotency_key` on the decision and revision tables. RC-1 does not implement this; section 9.2 describes it as a design.
+- **Approval currency (RC-2 read model):** an approval is *current* only if the content hash stored with the latest owner approval equals the sense's current hash. Imported approvals carry no hash, so for them the existing rule applies (the Zomi digest the reviewer saw must match). The list and detail views must show **Stale**, not "Approved", when an approval is not current, and filters must offer it.
+- Never advance to the next sense after a failed or conflicting write; keep unsaved edits in memory on a 409 and offer a compare view; no approval or reject shortcut skips the confirmation dialog; no bulk approval.
+
+### 19.6 Independent re-review of RC-1
+
+**Verified again:** all three history tables refuse update, delete and truncate (the user-deletion exception clears only the actor and was tested); import/export is byte-identical with the existing files and decides identically with `dictionary_reviews.decide()`; records are validated against the full contract and an imported `owner_sole` record must name the owner; edits are atomic and keep the imported `raw` data; stale version and stale content are refused; the legacy tools bump the row version on real changes; no audit event or error message carries dictionary text; two simultaneous edits give exactly one winner; a stalled writer gets a bounded wait.
+
+**Defects found by this review and fixed:**
+1. **The web could write `revision` and `declined` records directly.** A hand-built revision record could change the language release without matching the stored text. The web now writes only `review`, `approval` and `deferral`; revisions come only from real edits. A test covers it.
+2. **A decision could not be written atomically** (an approval needs two records). Added `append_web_records` and a test that a bad second record stores nothing.
+3. **The migration's downgrade drops the decision history.** A warning now sits in the migration and must be heeded wherever real decisions exist.
+
+**Findings that are not defects but become requirements:**
+- The idempotency key and the approval-currency read model above are not in RC-1.
+- No legacy writer may change a sense after the D2 cutover: only the Review Center takes the review lock, so a legacy write could race with it. The cutover plan must retire the legacy review commands for the dictionary.
+- Edited text is stored as typed. Normalising owner edits to Unicode NFC would make hashes stable across visually identical input; this is a small decision for RC-2 (recommended).
+- Records for a sense that does not exist in the current database import without error (the files may predate it). The import summary should report such orphans.
+
+**Limits of this review:** the RC-1 code was reviewed by its own author; the PostgreSQL used was a throwaway instance with a synthetic schema; nothing here was run against real data or in a browser; the route-group, session and responsive designs are reviewed on paper and against the current source only.
+
+### 19.7 Gate to RC-2
+
+RC-2 may start when the owner has approved this section and answered **D11** (session location) and **D12** (route-group approach), which are needed by RC-4, not RC-2. RC-2 itself is: the owner role and startup checks; the owner-only router and read endpoints including `POST /senses/search`; the approval-currency read model; `hide_parameters` and the traceback-logging fix; the database logging checklist; and the authorization, privacy and header tests. **No frontend work starts before RC-4**, and the real-data gates in section 14.2 still govern RC-7.
+
+### 19.8 RC-2 record: owner role and read-only API (built, development only)
+
+What exists (branch `feat/rc2-owner-readonly-api`, stacked on RC-1; operations in `docs/OWNER_REVIEW_OPERATIONS.md`):
+
+- **Owner role.** `owner` is a role value outside `RoleName`, so the role-grant API cannot grant it. It is bound at sign-in to the one subject pinned by `SIAMSIL_OWNER_OIDC_SUBJECT`, with an audit event. Migration `20261205_0008` allows the value and adds a partial unique index: **one owner row at most, enforced by the database**. Start-up refuses to run when the role is held by anyone but the pinned subject.
+- **Authorization.** `require_owner` verifies the token on every request, then requires the role, the pinned subject and a per-owner rate limit (`429` with `Retry-After`); every refusal is the same 403. The router carries the dependency itself, so a route added later cannot be left open; a test checks this. With the flag off, the routes are not mounted and return 404. Not in OpenAPI.
+- **Endpoints** (`/api/v1/owner/dictionary`): `GET /summary`, `GET /senses` (non-text filters: status, review_status, usage_tier, source_id, entry_type, part_of_speech, domain; `limit` 1–100; unknown parameters refused with a generic 422), `POST /senses/search` (JSON body `q`, 2–100 characters, NFC-normalised, escaped substring match over headword, English definition, Zomi explanation and Zomi equivalents), `GET /senses/{id}`, `GET /senses/{id}/history`, `GET /entries/{id}`. Read-only: methods other than GET/POST are 405, and a test shows reads change nothing. `raw` source payloads are never returned; rights show a short allow-list of status strings and the notice that approval is not rights clearance. Unknown and malformed ids give the same 404.
+- **Cursors** are signed (HMAC), expire after 15 minutes, and bind the filters, a hash of the query text (never the text), and the owner. Tampered, expired, replayed-with-other-filters, other-owner and garbage cursors are all the same 422.
+- **Approval currency** (`none | current | stale | unrecorded`) is computed for each listed row in a fixed number of queries (`snapshots()` is the single place a snapshot is built, so the listed hash equals the hash a decision is written against; a test asserts it). A web approval is current only when its stored content hash equals the current hash; an imported approval uses the existing digest-of-shown-Zomi rule.
+- **Privacy.** `hide_parameters=True` on the engine; owner-route failures log the exception class and request id only and are not re-raised to the server logger; privacy headers are set on every owner response including errors and 500. Tests plant a marker and check that it never appears in log lines, error bodies, headers or exception strings.
+- **Search indexes.** Trigram GIN indexes (`pg_trgm`) on headword, definition, explanation and equivalent text, declared in the models so `alembic check` stays clean.
+
+Findings while building it:
+
+1. `user_roles` has a check constraint listing the allowed roles, so an `owner` row was refused until the migration widened it. Found by the first test run; fixed in 0008.
+2. FastAPI 0.142 nests included routers (`_IncludedRouter`), so route-introspection tests inspect the router object instead of the application's route list.
+3. Starlette's server-error middleware re-raises after sending the 500, which makes uvicorn log the traceback and message. Owner routes therefore catch their own failures in the request middleware; this is the "traceback-logging fix".
+4. Timings: see the benchmark results recorded in the pull request description (synthetic data; no target assumed).
+
+Not done (later milestones): writes and the state machine (RC-3), the session/BFF and all frontend work (RC-4), real data (RC-7). The in-process rate limit and the single-instance assumption are D11.
+
+### 19.9 RC-3 record: owner writes and the state machine (built, development only)
+
+Branch `feat/rc3-owner-write-api`, stacked on RC-2. Writes are owner-only, behind the same router dependency, no query parameters, bodies capped at 256 KB, and strict (`extra=forbid`) with no bulk form.
+
+- **Endpoints:** `POST /senses/{id}/decision` (`approve`, `reject`, `defer`), `POST /senses/{id}/edit`, `POST /entries/{id}/edit`. Every request carries `expected_row_version`, and sense requests also `expected_content_hash`, plus a client-generated `idempotency_key`. There is no publish action, and nothing the API accepts can set `published`.
+- **State machine** (`dictionary/decision_machine.py`, pure): approve from unreviewed, in review or deferred, or again when the earlier approval is stale; reject from any non-published, non-rejected state (reason required); defer only from unreviewed or in review (reason required). Rejected senses return to review by editing. Published senses are read-only everywhere.
+- **Contract records:** an approval or rejection is the owner's `review` then `approval`; a deferral is one `deferral`; all are written together with the state change and one row-version bump, or not at all. Tests run the produced records through `dictionary_reviews.validate` and `decide()` and get `HUMAN_APPROVED` (owner_sole), `REJECTED` and the deferral set.
+- **Conflicts:** a stale version or content hash is a 409 with the current version, hash and status (no text); nothing is written. A busy lock is a 503 with `Retry-After`. Two simultaneous decisions on one version: exactly one is recorded (tested against PostgreSQL with real commits).
+- **Idempotency** (`owner_actions`, migration 0009): a repeated key with the same request returns the first outcome (`replayed: true`) and writes nothing; the same key with a different request is a 422; a refused write does not use up its key; two concurrent requests with one key write once. Deviation from section 19.5: one append-only table instead of a column on each history table, because one action writes several records. It stores a payload hash and identifiers/versions/hashes, never text.
+- **Edits:** owner text is now stored in Unicode NFC (the section 19.6 recommendation), so visually identical input has one content hash. Editing a sense writes a revision and, when the Zomi changes, the contract `revision` record.
+- **Entry edits (D10):** headword, part of speech and type only. A result that matches another entry's headword and part of speech (case, spacing and Unicode-normalised) is refused with 409 `headword_collision` naming that entry id; nothing is merged or deleted, and there is no merge or delete route. The entry's senses keep their states but their content hash covers the entry fields, so their approvals show as stale.
+
+Findings and open questions:
+1. **No "reopen" or "lift" record exists in the review contract**, so a rejected or deferred sense leaves that state only by editing it or (for a deferral) deciding it. Adding an audit-only reopen would let the database and the exported decision files disagree, so it was not built. If you want an explicit reopen, it needs a new contract record kind (owner decision **D13**).
+2. After an edit the database says in review while the decisions file still reads its earlier decision until a new one is recorded; this is the same working-state/history split as RC-1, and the approval-currency read model is what keeps it honest in the UI.
+3. Authentication is a bearer token, so there is no cookie CSRF surface yet; the RC-4 session design must add origin and CSRF protection before any cookie is used.
+4. Idempotency outcomes are kept as long as the table (no expiry). Retention is a later operations decision.
+
+Not done: frontend, session/BFF (RC-4), diff view and keyboard flows (RC-5), hardening and independent security review (RC-6), real data (RC-7).

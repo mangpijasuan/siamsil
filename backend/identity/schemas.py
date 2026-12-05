@@ -18,6 +18,11 @@ class RoleName(str, Enum):
     ADMINISTRATOR = "administrator"
 
 
+# Held by exactly one account, bound by configuration to a pinned OIDC subject. Deliberately not a RoleName, so the
+# role-assignment endpoint cannot grant it.
+OWNER_ROLE = "owner"
+
+
 @dataclass(frozen=True)
 class OIDCClaims:
     issuer: str

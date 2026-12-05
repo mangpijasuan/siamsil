@@ -434,9 +434,15 @@ class ConcurrentImportTests(unittest.TestCase):
         with self.engine.begin() as connection:
             # The table refuses TRUNCATE; only this test's own cleanup lifts that, inside one transaction.
             connection.execute(text("ALTER TABLE corpus_review_records DISABLE TRIGGER corpus_review_records_no_truncate"))
-            connection.execute(text("TRUNCATE corpus_review_records, review_imports"))
+            # dictionary_review_records also references review_imports (migration 20261204_0007).
+            connection.execute(text("ALTER TABLE dictionary_review_records DISABLE TRIGGER dictionary_review_records_no_truncate"))
+            connection.execute(text("TRUNCATE corpus_review_records, dictionary_review_records, review_imports"))
+            connection.execute(text("ALTER TABLE dictionary_review_records ENABLE TRIGGER dictionary_review_records_no_truncate"))
             connection.execute(text("ALTER TABLE corpus_review_records ENABLE TRIGGER corpus_review_records_no_truncate"))
+            # audit_events is append-only since migration 20261204_0007; this cleanup lifts that for its own rows.
+            connection.execute(text("ALTER TABLE audit_events DISABLE TRIGGER audit_events_append_only"))
             connection.execute(text("DELETE FROM audit_events WHERE action = 'reviews.records_imported'"))
+            connection.execute(text("ALTER TABLE audit_events ENABLE TRIGGER audit_events_append_only"))
 
     def test_two_imports_at_once_store_each_record_once(self) -> None:
         records = sample_records()

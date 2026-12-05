@@ -7,7 +7,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from identity.schemas import AuthenticatedUser, OIDCClaims, RoleName
+from identity.schemas import OWNER_ROLE, AuthenticatedUser, OIDCClaims, RoleName
 from models import AuditEvent, ExternalIdentity, User, UserRole, UserSession
 
 
@@ -25,6 +25,7 @@ class IdentityRepository:
         *,
         request_id: str | None,
         bootstrap_admin_subjects: set[str],
+        owner_subject: str | None = None,
     ) -> AuthenticatedUser:
         now = datetime.now(timezone.utc)
         external = self.session.scalar(
@@ -72,6 +73,22 @@ class IdentityRepository:
         if user.status != "active":
             raise PermissionError("user account is not active")
 
+        # The owner role is bound by configuration to one pinned subject, never by an API. It is granted here only.
+        if owner_subject and claims.subject == owner_subject:
+            held = self.session.get(UserRole, (user.id, OWNER_ROLE))
+            if held is None:
+                self.session.add(UserRole(user_id=user.id, role=OWNER_ROLE))
+                self.session.add(
+                    AuditEvent(
+                        actor_user_id=user.id,
+                        action="identity.owner_bound",
+                        target_type="user",
+                        target_id=str(user.id),
+                        request_id=request_id,
+                        event_data={"issuer": claims.issuer},
+                    )
+                )
+
         if claims.token_id:
             digest = token_id_hash(claims.issuer, claims.token_id)
             tracked = self.session.scalar(select(UserSession).where(UserSession.token_id_hash == digest))
@@ -106,6 +123,15 @@ class IdentityRepository:
             locale=user.preferred_locale,
             roles=roles,
         )
+
+    def owner_holders(self) -> list[tuple[UUID, str, str]]:
+        """Every account holding the owner role as (user id, issuer, subject)."""
+        rows = self.session.execute(
+            select(UserRole.user_id, ExternalIdentity.issuer, ExternalIdentity.subject)
+            .join(ExternalIdentity, ExternalIdentity.user_id == UserRole.user_id, isouter=True)
+            .where(UserRole.role == OWNER_ROLE)
+        ).all()
+        return [(row[0], row[1] or "", row[2] or "") for row in rows]
 
     def grant_role(
         self,

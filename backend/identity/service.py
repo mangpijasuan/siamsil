@@ -15,6 +15,10 @@ class IdentityDatabaseUnavailableError(Exception):
     pass
 
 
+class OwnerRoleIntegrityError(RuntimeError):
+    pass
+
+
 class IdentityService:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
@@ -29,9 +33,21 @@ class IdentityService:
                     claims,
                     request_id=request_id,
                     bootstrap_admin_subjects=set(self.settings.bootstrap_admin_subjects),
+                    owner_subject=(self.settings.owner_oidc_subject if self.settings.owner_review_enabled else None),
                 )
         except SQLAlchemyError as exc:
             raise IdentityDatabaseUnavailableError("identity database operation failed") from exc
+
+    def verify_owner_holders(self) -> None:
+        """Startup check: at most one owner, and only the pinned subject. Zero is fine until the first sign-in."""
+        factory = get_session_factory()
+        if factory is None:
+            raise IdentityDatabaseUnavailableError("application database is not configured")
+        with factory() as session:
+            holders = IdentityRepository(session).owner_holders()
+        pinned = self.settings.owner_oidc_subject
+        if len(holders) > 1 or any(subject != pinned for _, _, subject in holders):
+            raise OwnerRoleIntegrityError("the owner role is held by an account other than the pinned owner")
 
     def grant_role(
         self,

@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Optional
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, String, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, String, Text, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -60,9 +60,11 @@ class UserRole(Base):
     __tablename__ = "user_roles"
     __table_args__ = (
         CheckConstraint(
-            "role IN ('learner', 'contributor', 'reviewer', 'editor', 'moderator', 'administrator')",
+            "role IN ('learner', 'contributor', 'reviewer', 'editor', 'moderator', 'administrator', 'owner')",
             name="ck_user_roles_role",
         ),
+        # Exactly one account can be the Owner Review Center owner (migration 20261205_0008).
+        Index("uq_user_roles_single_owner", "role", unique=True, postgresql_where=text("role = 'owner'")),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
