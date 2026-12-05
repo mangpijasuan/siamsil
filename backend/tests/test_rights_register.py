@@ -15,13 +15,13 @@ class ParallelCorpusRightsSplitTests(unittest.TestCase):
 
     def test_combined_pairs_stay_blocked_and_name_their_components(self) -> None:
         combined = self.sources["parallel_corpus"]
-        self.assertEqual({combined[use] for use in USES}, {"blocked"})
+        self.assertEqual({combined[use] for use in ("train", "redistribute", "commercial")}, {"blocked"})
         for component in combined["components"]:
             self.assertEqual(self.sources[component]["part_of"], "parallel_corpus")
 
     def test_components_are_not_permissive(self) -> None:
         for component in self.sources["parallel_corpus"]["components"]:
-            for use in USES:
+            for use in ("train", "redistribute", "commercial"):
                 self.assertEqual(self.sources[component][use], "needs_review", f"{component} {use}")
 
     def test_combined_is_never_looser_than_a_component(self) -> None:

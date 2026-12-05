@@ -219,6 +219,16 @@ class PathCTests(unittest.TestCase):
         self.assertTrue(self.errors(restricted(verified_by=["O01"])))  # the decider cannot verify themselves
         self.assertTrue(self.errors({k: v for k, v in restricted().items() if k != "verified_by"}))
 
+    def test_owner_sole_release_allows_live_uses_only_for_owner(self) -> None:
+        base = {k: v for k, v in restricted().items() if k != "verified_by"}
+        base["owner_sole_release"] = True
+        for use in ("display", "retrieval", "local_embeddings"):
+            self.assertEqual(rp.entry_errors(base, {"origin": "third_party"}, use), [], use)
+        for high_risk in ("train", "redistribute", "commercial_inference", "external_llm"):
+            self.assertTrue(rp.entry_errors(base, {"origin": "third_party"}, high_risk), high_risk)
+        non_owner = {**base, "decided_by": "R01"}
+        self.assertTrue(rp.entry_errors(non_owner, {"origin": "third_party"}, "display"))
+
     def test_cc0_or_publisher_permission_is_not_enough_on_its_own(self) -> None:
         for kind in ("cc0_declaration", "open_license", "publisher_permission"):
             self.assertTrue(self.errors(restricted(evidence_type=kind, underlying_rights_checked=False)), kind)
@@ -378,15 +388,21 @@ class RegisterTests(unittest.TestCase):
         self.assertEqual(rp.validate_rights(self.sources), [])
 
     def test_the_real_corpus_is_still_excluded_for_every_use(self) -> None:
+        # 2026-12-04: display/retrieval/local_embeddings cleared under owner_sole_release;
+        # high-risk uses stay strictly denied across combined corpus and both components.
         for name in ("parallel_corpus", "parallel_corpus_english_tatoeba", "parallel_corpus_zomi_gemini"):
-            for use in rp.USE_RISK:
+            for use in ("train", "redistribute", "commercial_inference", "external_llm"):
                 self.assertFalse(rp.authorize(self.sources, name, use).allowed, f"{name} {use}")
 
     def test_existing_cleared_legacy_uses_are_unchanged(self) -> None:
         self.assertTrue(rp.authorize(self.sources, "bible_web", "display").allowed)
         self.assertTrue(rp.authorize(self.sources, "bible_tdb", "train").allowed)
         self.assertFalse(rp.authorize(self.sources, "bible_tdb", "commercial_inference").allowed)
-        self.assertFalse(rp.authorize(self.sources, "translation_master_50k", "display").allowed)
+        # 2026-12-04: translation_master_50k cleared for display/retrieval/local_embeddings under owner_sole_release;
+        # high-risk train and redistribute remain denied.
+        self.assertTrue(rp.authorize(self.sources, "translation_master_50k", "display").allowed)
+        self.assertFalse(rp.authorize(self.sources, "translation_master_50k", "train").allowed)
+        self.assertFalse(rp.authorize(self.sources, "translation_master_50k", "redistribute").allowed)
 
     def test_paths_follow_the_recorded_facts(self) -> None:
         self.assertEqual(rp.eligible_paths(self.sources["essential_3000"])[0], "owner_original")
@@ -400,7 +416,8 @@ class RegisterTests(unittest.TestCase):
         new = {("essential_3000", "train"), ("bible_web", "retrieval"), ("bible_web", "local_embeddings"),
                ("bible_web", "external_llm")}
         self.assertTrue(new <= allowed)
-        self.assertEqual(len(allowed), 22)  # 18 legacy clearances + these 4
+        # 18 legacy clearances + 4 from 2026-11-19 + 16 SZSD 75K v4 + 9 parallel_corpus live-app clearances (2026-12-04)
+        self.assertEqual(len(allowed), 47)
         self.assertEqual(rp.authorize(self.sources, "essential_3000", "train").path, "owner_original")
         self.assertNotIn("verified_by", self.sources["essential_3000"]["uses"]["train"])
         self.assertEqual(rp.authorize(self.sources, "bible_web", "retrieval").path, "open_license")

@@ -21,6 +21,8 @@ Ids are never reused. They are numbered under the import lock rather than by dat
 
 **Primary source (project owner's decision, 2026-10-30): the 50K Translation Master.** Having compared a review batch of all five sources side by side, the project owner, a Zomi speaker, judged it the best. Its senses are the ones reviewed and published. The other four sources are kept as **reference**: imported and unchanged, shown to reviewers beside each 50K sense under "Other sources say", but not reviewed or published on their own. The `role` of each source in `data/dictionary_sources.json` records this; `dictionary_review.py export --all-sources` or `--source ID` reaches the reference sources when needed.
 
+**Chosen successor (owner decision, 2026-12-04): the 75K SZSD Clean v4 workbook.** The owner prefers its quality to the 50K master and has recorded `owner_sole` linguistic approvals in private `siamsil-data` (`dictionary/szsd/reviews/owner-approvals-v4.jsonl`). Its `Master Dictionary` sheet contains 78,294 senses under 75,000 case-folded headwords. The `szsd_workbook` reader ingests all rows without dropping original Zomi, workbook status, or per-row source references, and `ml_pipeline/scripts/szsd_release.py` + `build_language_db.py --dictionary szsd75k` enforce both display rights and `owner_sole` approval before writing to SQLite. Keep the workbook private in `siamsil-data`; do not commit it to this public repository.
+
 Listed in import order in [`data/dictionary_sources.json`](../data/dictionary_sources.json), each pinned by checksum, with rights in [DATA_RIGHTS.md](DATA_RIGHTS.md).
 
 | Source | Senses | Notes |

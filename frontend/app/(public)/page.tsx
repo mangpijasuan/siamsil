@@ -1,19 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import { IconArrow, IconBook, IconSearch } from "@/components/Icons";
+import { IconAI, IconAcademic, IconArrow, IconBook, IconCross, IconChurch, IconSearch, IconTranslate } from "@/components/Icons";
 import { getDailyVerse, getHealth, getWordOfDay } from "@/lib/api";
 import type { DictionaryEntry } from "@/lib/api";
 import { SITE_URL, websiteJsonLd } from "@/lib/site";
-import "./siamsil-home.css";
+import "../siamsil-home.css";
 
-const FEATURES: Array<{ href: string; title: string; subtitle: string; tile: string }> = [
-  { href: "/zomidictionary", title: "Dictionary", subtitle: "Look up English and Zomi words, with their source", tile: "dictionary" },
-  { href: "/zomitranslate", title: "Translate", subtitle: "Find stored translations. Unreviewed ones are labelled", tile: "translate" },
-  { href: "/chat", title: "Siamsil AI", subtitle: "Source-grounded language help", tile: "ai" },
-  { href: "/bible", title: "Bible", subtitle: "Read, search and study", tile: "bible" },
-  { href: "/learning", title: "Learn", subtitle: "Lessons and reviewed phrases", tile: "learn" },
-  // Church Hub is a static app, so it is a plain link; its tile is the sidebar's church glyph.
-  { href: "/church-manager/index.html", title: "Church Hub", subtitle: "Private, in-browser tools for churches", tile: "church" },
+const FEATURES = [
+  { href: "/zomidictionary", title: "Dictionary", subtitle: "Look up English and Zomi words, with their source", Icon: IconBook },
+  { href: "/zomitranslate", title: "Translate", subtitle: "Find stored translations. Unreviewed ones are labelled", Icon: IconTranslate },
+  { href: "/chat", title: "Siamsil Intelligence", subtitle: "Source-grounded language help", Icon: IconAI },
+  { href: "/bible", title: "Bible", subtitle: "Read, search and study", Icon: IconCross },
+  { href: "/learning", title: "Learn", subtitle: "Lessons and reviewed phrases", Icon: IconAcademic },
+  { href: "/church-manager/index.html", title: "Church Hub", subtitle: "Private, in-browser tools for churches", Icon: IconChurch, plain: true },
 ];
 function StatIcon({ kind }: { kind: "words" | "sentences" | "verses" | "global" }) {
   const glyph = { words: "book", sentences: "document", global: "globe" }[kind as "words" | "sentences" | "global"];
@@ -35,7 +34,7 @@ const FREE_TOOLS = [
   "The Zomi Bible versions Siamsil may show",
   "Translations Siamsil already holds, with their source",
   "Everyday phrases reviewed by Zomi teachers",
-  "Siamsil AI answers that show where they come from",
+  "Siamsil Intelligence answers that show where they come from",
   "Your own workspace of saved words and progress",
 ];
 const DATA_PRINCIPLES = [
@@ -66,7 +65,8 @@ function WordPanel({ word }: { word: DictionaryEntry | null }) {
     {word ? <>
       <div className="sr-word">{word.english}</div>
       <p className="sr-word-meaning">{word.zomi || word.definition || "Definition not available"}{word.part_of_speech ? ` · ${word.part_of_speech}` : ""}</p>
-      <Link href={`/zomidictionary?q=${encodeURIComponent(word.english)}`} className="sr-resource"><span className="sr-resource-icon"><IconBook size={19} /></span><span><strong>Read full entry</strong><small>{word.verified ? "Verified entry" : "Unreviewed entry"}</small></span><IconArrow size={15}/></Link>
+      <div className="sr-provenance"><span className="sr-status">{word.verified ? "Verified entry" : "Unreviewed entry"}</span><small>Source: {word.source || "Not provided"}{word.source_reference ? ` · ${word.source_reference}` : ""}</small></div>
+      <Link href={`/zomidictionary?q=${encodeURIComponent(word.english)}`} className="sr-resource"><span className="sr-resource-icon"><IconBook size={19} /></span><span><strong>Read full entry</strong><small>Details and source information</small></span><IconArrow size={15}/></Link>
     </> : <p className="sr-verse-empty">Word of the day will appear once the dictionary API is available.</p>}
   </section>;
 }
@@ -87,19 +87,20 @@ export default async function Home() {
         <div className="sr-quick"><span>Try:</span>{SUGGESTIONS.map(term => <Link className="sr-chip" key={term} href={`/zomidictionary?q=${encodeURIComponent(term)}`}>{term}</Link>)}</div>
         <div className="sr-ctas">
           <Link className="sr-cta" href="#free-tools">Explore free tools</Link>
-          <Link className="sr-cta sr-cta-quiet" href="/workspace">Open my workspace</Link>
+          <Link className="sr-cta sr-cta-quiet" href="/signup">Sign up</Link>
         </div>
       </div>
     </section>
     <div className="sr-content">
       <h2 id="free-tools" className="sr-section-title font-playfair">Everything you need to explore Zomi</h2>
+      <p className="sr-trust-line">Sources identified where available · Unreviewed translations labelled · <Link href="/resources">Explore our sources</Link></p>
       <nav className="sr-features" aria-label="Explore Siamsil">
-        {FEATURES.map(({href,title,subtitle,tile}) => <Link className="sr-feature" href={href} key={href}>
-          <Image className="sr-feature-tile" src={tile === "church" ? "/theme/nav-church.png" : `/theme/tile-${tile}.png`} alt="" width={74} height={74} unoptimized />
+        {FEATURES.map(({href,title,subtitle,Icon,plain}) => { const Anchor = plain ? "a" : Link; return <Anchor className="sr-feature" href={href} key={href}>
+          <span className="sr-feature-icon" aria-hidden="true"><Icon size={26} /></span>
           <span className="sr-feature-title">{title}</span>
-          <span className="sr-feature-copy">{href === "/zomidictionary" && entries > 0 ? `${compact(entries)} words and growing` : subtitle}</span>
+          <span className="sr-feature-copy">{href === "/zomidictionary" && entries > 0 ? `${compact(entries)} words · Source information` : subtitle}</span>
           <IconArrow className="sr-feature-arrow" size={17}/>
-        </Link>)}
+        </Anchor>; })}
       </nav>
       {stats.length > 0 && <dl className="sr-metrics">{stats.map(stat => <div className="sr-metric" key={stat.label}><span className="sr-metric-icon"><StatIcon kind={STAT_KINDS[stat.label]} /></span><div><dd><strong>{compact(stat.value)}</strong></dd><dt><span>{stat.label}</span></dt></div></div>)}<div className="sr-metric"><span className="sr-metric-icon"><StatIcon kind="global" /></span><div><dd><strong>Global</strong></dd><dt><span>For the Zomi community worldwide</span></dt></div></div></dl>}
       <div className="sr-cards">
@@ -124,7 +125,7 @@ export default async function Home() {
           <h2 id="sr-free-heading">Zomi belongs to everyone</h2>
           <p className="sr-about-lede">Every tool on Siamsil is free, and no account is needed.</p>
           <ul className="sr-free-list">{FREE_TOOLS.map(item => <li key={item}>{item}</li>)}</ul>
-          <Link className="sr-cta sr-cta-dark" href="/workspace">Open my workspace</Link>
+          <Link className="sr-cta sr-cta-dark" href="/signin">Sign in</Link>
         </section>
         <section className="sr-panel" aria-labelledby="sr-data-heading">
           <div className="sr-panel-head"><div><span className="sr-eyebrow sr-eyebrow-dark">TRUST</span><h2 id="sr-data-heading">How Siamsil treats language data</h2></div><Link href="/resources">Our sources →</Link></div>

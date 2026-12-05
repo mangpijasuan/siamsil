@@ -1,0 +1,46 @@
+{
+  "name": "siamsil-language",
+  "version": "v2",
+  "created_at": "2026-12-04T22:52:00.730719+00:00",
+  "script_version": "1.4.0",
+  "database": {
+    "path": "data/processed/language/siamsil_language.sqlite",
+    "bytes": 1641648128,
+    "sha256": "967a727b0adf5682a1e036d665371d515bb3f19f404eca7d13c16b9b75cd5265"
+  },
+  "counts": {
+    "dictionary_entries": 78294,
+    "parallel_sentences": 1775043,
+    "corpus_review_records": 0
+  },
+  "source_files": {
+    "dictionary_master": {
+      "path": "siamsil-data/dictionary/szsd/master/Siamsil_SZSD_Master_Dictionary_75K_Zomi_Clean-v4.xlsx",
+      "bytes": 9272602,
+      "sha256": "e8563a0f1cdde0647611fb073a86fabde0b0ae9678ca1347f36ea25de96f0610"
+    },
+    "parallel_csv": {
+      "path": "siamsil-data/parallel (9 parts, joined)",
+      "bytes": 326426647,
+      "sha256": "b50eb3e10e8bbd7ae550c0832464e6635326e57727c6055d4cf49ccd0a881f88"
+    },
+    "corpus_rules": {
+      "path": "corpus-rules.jsonl",
+      "bytes": 2056,
+      "sha256": "d410118751aa3a2189f73155156f2fb5ec881939375b92cea858b86b2acd0ccb"
+    }
+  },
+  "evaluation_sets": [
+    {
+      "file": "en-zomi-v1.sources.csv",
+      "sha256": "6f06e40da3adb6b4994f5e95a97ceb4707646da5c1afc452910d409e1a8649e1"
+    }
+  ],
+  "derivation": {
+    "parallel_removals": {
+      "file": "parallel-removals.jsonl",
+      "sha256": "35f6dd0efec459c29cebacdcac4de08176b1c07fec4e497ddaf1d4a705d03a6b",
+      "records": 1959
+    }
+  }
+}

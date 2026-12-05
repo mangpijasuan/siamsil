@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 import os
 import unittest
+import unittest.mock
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -32,6 +33,24 @@ class SettingsTests(unittest.TestCase):
     def test_non_postgres_database_is_rejected(self) -> None:
         with self.assertRaises(ValidationError):
             Settings(database_url="sqlite:///test.sqlite", _env_file=None)
+
+    def test_hosted_environments_default_to_a_rate_limit(self) -> None:
+        url = "postgresql+psycopg://u:p@localhost/siamsil"
+        env = {k: v for k, v in os.environ.items() if k != "SIAMSIL_RATE_LIMIT_PER_MINUTE"}
+        with unittest.mock.patch.dict(os.environ, env, clear=True):
+            for name in ("staging", "production"):
+                settings = Settings(environment=name, database_url=url, _env_file=None)
+                self.assertEqual(settings.rate_limit_per_minute, 120, name)
+            self.assertEqual(Settings(environment="development", _env_file=None).rate_limit_per_minute, 0)
+
+    def test_explicit_rate_limit_is_respected_in_production(self) -> None:
+        url = "postgresql+psycopg://u:p@localhost/siamsil"
+        env = {k: v for k, v in os.environ.items() if k != "SIAMSIL_RATE_LIMIT_PER_MINUTE"}
+        with unittest.mock.patch.dict(os.environ, env, clear=True):
+            off = Settings(environment="production", database_url=url, rate_limit_per_minute=0, _env_file=None)
+            self.assertEqual(off.rate_limit_per_minute, 0)
+            custom = Settings(environment="production", database_url=url, rate_limit_per_minute=30, _env_file=None)
+            self.assertEqual(custom.rate_limit_per_minute, 30)
 
 
 class DatabaseTests(unittest.TestCase):

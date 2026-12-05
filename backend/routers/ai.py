@@ -122,5 +122,5 @@ def ask(request: AskRequest):
         "confidence": confidence,
         "answer": answer,
         "sources": sources,
-        "note": "Siamsil AI Release 1 only retrieves approved or flagged Siamsil data. It does not generate new Zomi.",
+        "note": "Siamsil Intelligence (SI) Release 1 only retrieves approved or flagged Siamsil data. It does not generate new Zomi.",
     }

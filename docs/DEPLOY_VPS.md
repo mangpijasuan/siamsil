@@ -1,19 +1,21 @@
-# Deploy the API on one small server (VPS)
+# Deploy the API on one small server (VPS) — manual fallback
 
-Status: **guide, not yet run.** An alternative to the Railway steps in [DEPLOY.md](DEPLOY.md), chosen because Railway's Hobby plan caps storage at 5 GB and bills memory by use, while this API holds a 1.6 GB database. Prices below are from memory; check each provider's page. Keep Siamsil on its **own server**, apart from any trading or financial software.
+Status: **fallback only.** Prefer **Contabo + Coolify** for the full stack (website + API + PostgreSQL): [DEPLOY_COOLIFY.md](DEPLOY_COOLIFY.md) and [DEPLOY.md](DEPLOY.md).
 
-The website stays on Vercel. This server runs three containers: Caddy (HTTPS), the API, and PostgreSQL. Files are in `deploy/vps/`.
+This guide keeps the older **manual Docker Compose + Caddy** path for the API alone (`deploy/vps/`). Use it if Coolify is unavailable. The website then stays elsewhere (or you add it yourself); this compose file does not build `frontend/`.
+
+Chosen historically because managed hosts with small volume caps struggle with a ~1.6 GB language database. Keep Siamsil on its **own server**, apart from any trading or financial software.
 
 ## What you need
 
-- The data bundle already uploaded to the private R2 bucket (DEPLOY.md, step 2), with its 64-character SHA-256.
+- The data bundle already uploaded to the private R2 bucket (DEPLOY.md, step 2), with its 64-character SHA-256 **and** the matching `SIAMSIL_DATA_RELEASE_MANIFEST_SHA256`.
 - The **read-only** R2 token's Access Key ID and Secret Access Key (never the upload token).
 - Your R2 endpoint: `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`.
 - The domain `siamsil.org` in Cloudflare.
 
 ## 1. Rent the server
 
-At a provider such as Hetzner (check current plans): about 2 vCPU, 4 GB RAM, 40 GB disk, Ubuntu 24.04. Add your SSH key when asked (so you log in without a password). Note the server's IP address.
+At Contabo, Hetzner, or similar (check current plans): about 2 vCPU, 4 GB RAM or more, 40 GB+ disk, Ubuntu 24.04. Add your SSH key when asked. Note the server's IP address.
 
 ## 2. First login and basic safety
 
@@ -63,7 +65,7 @@ chmod 600 .env
 nano .env
 ```
 
-Fill in every line: the domain, a long random `POSTGRES_PASSWORD` made of letters and digits only (`openssl rand -hex 32`; symbols such as `/` or `@` break the database URL), your R2 endpoint, the **read-only** keys, and the SHA-256. Leave `SIAMSIL_SERVE_PARALLEL_CORPUS=false`: the 1.77M-pair corpus is blocked and must stay hidden. Save with Ctrl+O, Enter, then exit with Ctrl+X.
+Fill in every line: the domain, a long random `POSTGRES_PASSWORD` made of letters and digits only (`openssl rand -hex 32`; symbols such as `/` or `@` break the database URL), your R2 endpoint, the **read-only** keys, the bundle SHA-256, and **`SIAMSIL_DATA_RELEASE_MANIFEST_SHA256`**. Leave `SIAMSIL_SERVE_PARALLEL_CORPUS=false`: the 1.77M-pair corpus is blocked and must stay hidden. Save with Ctrl+O, Enter, then exit with Ctrl+X.
 
 ## 5. Point the domain at the server
 
@@ -86,7 +88,7 @@ The first start downloads and unpacks the bundle (several minutes). Wait for lin
 
 ## 8. Website
 
-On Vercel (DEPLOY.md, section 4) set `SIAMSIL_API_URL` and `NEXT_PUBLIC_API_URL` to `https://api.siamsil.org` and `SIAMSIL_SITE_URL` to `https://siamsil.org`, then add the domains and DNS records Vercel shows.
+For the primary full-stack path, use Coolify ([DEPLOY_COOLIFY.md](DEPLOY_COOLIFY.md)). If you keep this VPS API-only path, point whatever hosts the website at `https://api.siamsil.org` (`SIAMSIL_API_URL`, `NEXT_PUBLIC_API_URL`) and set `SIAMSIL_SITE_URL` to `https://siamsil.org`.
 
 ## Everyday tasks
 

@@ -82,6 +82,10 @@ export function IconCross({ size = 18, className = "", filled = false }: IconPro
   );
 }
 
+export function IconChurch({ size = 18, className = "" }: IconProps) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d="M12 2v5M9.5 4.5h5M3 21V12l9-6 9 6v9H3zM9 21v-5a3 3 0 0 1 6 0v5" /></svg>;
+}
+
 export function IconAcademic({ size = 18, className = "", filled = false }: IconProps) {
   if (filled) {
     return (

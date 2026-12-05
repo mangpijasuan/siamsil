@@ -26,7 +26,7 @@ export default function BottomNav() {
   // so an unknown address (a 404) highlights nothing.
   const onMorePage = MORE_PAGES.some((href) => pathname.startsWith(href));
 
-  if (pathname === "/") return null;
+  if (pathname === "/" || pathname === "/signin" || pathname === "/signup") return null;
 
   return (
     <nav className="bottom-nav" aria-label="Main sections">

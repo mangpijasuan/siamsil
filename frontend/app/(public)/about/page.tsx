@@ -18,7 +18,7 @@ export default function AboutPage() {
           <li><Link href="/zomitranslate">Translate</Link>: find translations Siamsil already holds. It retrieves stored pairs; it does not write new Zomi.</li>
           <li><Link href="/bible">Bible</Link>: read and search the Zomi Bible versions Siamsil may display.</li>
           <li><Link href="/learning">Learn</Link>: everyday phrases that Zomi teachers have reviewed.</li>
-          <li><Link href="/chat">Siamsil AI</Link>: answers drawn from the sources above, with the source shown.</li>
+          <li><Link href="/chat">Siamsil Intelligence (SI)</Link>: answers drawn from the sources above, with the source shown.</li>
         </ul>
       </section>
       <section>

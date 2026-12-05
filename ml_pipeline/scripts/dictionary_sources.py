@@ -6,6 +6,7 @@ original row kept in `raw`. Nothing is translated, corrected, or merged here.
 
 Formats (data/dictionary_sources.json):
   master_workbook    50K English-Zomi-Burmese native-review workbook (01_All_Records, 04_Open_Issue_Index)
+  szsd_workbook      75K SZSD merged workbook (Master Dictionary); keeps row provenance and status
   learners_json      Essential 3000 learner's dictionary JSON
   standard_workbook  Zomi Standard Dictionary workbook (Master Data sheet)
   ordbog_pdf         Zomi Ordbog, dansk-[engelsk]-zomi PDF (needs poppler's pdftotext)
@@ -168,6 +169,51 @@ def read_master_workbook(path: Path) -> SourceRead:
         target = records.get(clean(row.get("Record ID")) or "")
         (target.issues if target else unlinked).append(issue)
     return SourceRead(list(records.values()), skipped, unlinked)
+
+
+SZSD_KEEP = (
+    "Entry ID", "Headword", "Part of speech", "Sense number", "Simple English definition",
+    "Standard Zomi (Tedim Clean)", "Original Zomi", "Status", "Rules / Fixes Applied",
+    "Burmese (reference only)", "Source File", "Source Reference",
+)
+
+
+def read_szsd_workbook(path: Path) -> SourceRead:
+    """Read the owner's 75K successor without inferring that its rows are approved or rights-cleared.
+
+    The Zomi cell can contain a full explanation, so unlike the 50K workbook it is
+    kept as one source value rather than split at semicolons. The workbook's status,
+    original text, and source reference remain in ``raw`` for editorial review.
+    """
+    records: list[SourceRecord] = []
+    skipped: dict[str, int] = {}
+    seen_ids: set[str] = set()
+    for row in _sheet_rows(path, "Master Dictionary", 1):
+        record_id = clean(row.get("Entry ID"))
+        headword = clean(row.get("Headword"))
+        zomi = clean(row.get("Standard Zomi (Tedim Clean)"))
+        if not record_id or not headword or not zomi:
+            skipped["missing_required_field"] = skipped.get("missing_required_field", 0) + 1
+            continue
+        if record_id in seen_ids:
+            raise ValueError(f"Duplicate SZSD Entry ID: {record_id}")
+        seen_ids.add(record_id)
+        number = clean(row.get("Sense number"))
+        burmese = clean(row.get("Burmese (reference only)"))
+        equivalents = [("ctd", "equivalent", zomi)]
+        if burmese:
+            equivalents.append(("my", "equivalent", burmese))
+        records.append(SourceRecord(
+            record_id=record_id,
+            sense_id=record_id,
+            headword=headword,
+            part_of_speech=normalize_pos(row.get("Part of speech")),
+            sense_number=int(float(number)) if number and re.fullmatch(r"\d+(?:\.0+)?", number) else None,
+            definition_en=clean(row.get("Simple English definition")),
+            equivalents=equivalents,
+            raw={key: row.get(key) for key in SZSD_KEEP if key in row},
+        ))
+    return SourceRead(records, skipped)
 
 
 def read_learners_json(path: Path) -> SourceRead:
@@ -385,6 +431,7 @@ def read_tongdot_tsv(path: Path) -> SourceRead:
 
 READERS = {
     "master_workbook": read_master_workbook,
+    "szsd_workbook": read_szsd_workbook,
     "learners_json": read_learners_json,
     "standard_workbook": read_standard_workbook,
     "ordbog_pdf": read_ordbog_pdf,

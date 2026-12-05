@@ -12,6 +12,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 BACKEND_ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = BACKEND_ROOT.parent
 
+# Requests per client per minute applied in staging and production when no limit is configured.
+DEFAULT_HOSTED_RATE_LIMIT_PER_MINUTE = 120
+
 
 class Settings(BaseSettings):
     """Validated runtime configuration loaded from SIAMSIL_* variables."""
@@ -55,6 +58,8 @@ class Settings(BaseSettings):
     owner_review_rate_limit_per_minute: int = Field(default=120, ge=1, le=10_000)
 
     # Requests per client per minute on translate, search, and assistant routes; 0 disables.
+    # Staging and production default to DEFAULT_HOSTED_RATE_LIMIT_PER_MINUTE when this is not set,
+    # so a hosted deployment is never unlimited by accident; set 0 explicitly to turn it off.
     # Limits are per process. Behind a proxy, set uvicorn's FORWARDED_ALLOW_IPS so the
     # client address is the real client, not the proxy, before enabling.
     rate_limit_per_minute: int = Field(default=0, ge=0, le=10_000)
@@ -105,6 +110,15 @@ class Settings(BaseSettings):
         if not value.startswith(allowed):
             raise ValueError("database_url must use PostgreSQL with the psycopg driver")
         return value
+
+    @model_validator(mode="after")
+    def default_rate_limit_when_hosted(self) -> "Settings":
+        if (
+            self.environment in {"staging", "production"}
+            and "rate_limit_per_minute" not in self.model_fields_set
+        ):
+            self.rate_limit_per_minute = DEFAULT_HOSTED_RATE_LIMIT_PER_MINUTE
+        return self
 
     @model_validator(mode="after")
     def require_database_when_configured(self) -> "Settings":

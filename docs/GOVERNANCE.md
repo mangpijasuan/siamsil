@@ -72,6 +72,8 @@ Without `--owner-decides`, only the ratings are saved, and the approval sheet an
 
 Dictionary senses: `backend/scripts/dictionary_review.py approve` and `revise` accept the owner as approver of their own reviews and corrections, and mark them `owner_sole`.
 
+Single-founder live-app rights releases (owner decision 2026-12-04): while Siamsil is a single-founder project, `O01` may self-verify Path C rights decisions in `data/rights.json` **only** for `display`, `retrieval`, and `local_embeddings` by explicitly marking `"owner_sole_release": true` ([RIGHTS_POLICY.md](RIGHTS_POLICY.md)). Linguistic approval (`owner_sole`) and rights clearance (`owner_sole_release`) remain separate records, and high-risk uses (`train`, `redistribute`, `commercial_inference`, `external_llm`) stay strictly gated on independent verification and third-party/provider terms.
+
 Standard-form rules: the owner adopts a rule in `data/zomi_standard_form/standard.json` with `adopted_by: "creator"` ([ZOMI_STANDARD_FORM.md](ZOMI_STANDARD_FORM.md)).
 
 ## AI agents

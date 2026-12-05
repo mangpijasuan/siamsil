@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Siamsil AI",
+  title: "Siamsil Intelligence (SI)",
   description: "Ask about Zomi words and phrases. Answers come only from Siamsil's dictionary, Bible, and stored translations.",
   alternates: { canonical: "/chat" },
 };

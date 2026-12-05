@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import AppearanceSelect from "@/components/AppearanceSelect";
 import { useCallback, useEffect, useState } from "react";
 import { IconArrow, IconBook, IconCross, IconSearch, IconTranslate } from "@/components/Icons";
 import { bibleHref } from "@/lib/bible/references";
@@ -94,6 +95,14 @@ export default function WorkspaceClient() {
           Siamsil has no copy, and accounts with sync are not available yet.
         </p>
       </header>
+
+      <section className="ws-panel ws-appearance" aria-labelledby="ws-appearance">
+        <div>
+          <h2 id="ws-appearance">Appearance</h2>
+          <p className="ws-empty">Choose your theme. Your preference is saved on this browser.</p>
+        </div>
+        <AppearanceSelect />
+      </section>
 
       <dl className="ws-stats" aria-label="Workspace summary">
         {stats.map((stat) => (

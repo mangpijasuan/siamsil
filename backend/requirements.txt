@@ -1,4 +1,7 @@
 fastapi==0.142.2
+# FastAPI 0.142.2 requires opentelemetry-api>=1.44.0 and calls get_logger() with 3 positional args;
+# newer releases (1.46+) break the test client with a TypeError. Keep this pin until FastAPI is upgraded.
+opentelemetry-api==1.44.0
 uvicorn[standard]>=0.32.0
 pydantic==2.13.5
 pydantic-settings>=2.6.0,<3.0.0

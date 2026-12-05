@@ -54,7 +54,7 @@ export default function ChatPage() {
         },
       ]);
     } catch {
-      setError("Siamsil AI could not reach the language engine.");
+      setError("Siamsil Intelligence could not reach the language engine.");
     } finally {
       setPending(false);
       requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }));
@@ -64,9 +64,9 @@ export default function ChatPage() {
   return (
     <>
       <header className="page-header page-header-compact" style={{ paddingBottom: 16 }}>
-        <div className="font-playfair" style={{ color: "#fff", fontSize: 18, fontWeight: 700 }}>Siamsil AI</div>
+        <div className="font-playfair" style={{ color: "#fff", fontSize: 18, fontWeight: 700 }}>Siamsil Intelligence</div>
         <div style={{ color: "var(--gold2)", fontSize: 13, fontWeight: 700, marginTop: 4 }}>
-          Retrieval assistant · no generated Zomi
+          SI · Retrieval assistant · no generated Zomi
         </div>
       </header>
 

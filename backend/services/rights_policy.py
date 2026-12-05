@@ -67,6 +67,10 @@ USE_RISK = {
     "redistribute": "high",
 }
 USES = tuple(USE_RISK)
+# Single-founder policy revision (2026-12-04, owner decision): owner O01 may self-verify Path C clearances
+# ONLY for these low/medium-risk live-app uses when `owner_sole_release: true` is explicitly recorded.
+# High-risk uses (train, redistribute, commercial_inference, external_llm) remain strictly gated.
+OWNER_SOLE_RELEASE_USES = frozenset({"display", "retrieval", "local_embeddings"})
 LEGACY_COLUMN = {"display": "display", "train": "train", "redistribute": "redistribute",
                  "commercial_inference": "commercial"}
 
@@ -187,7 +191,7 @@ def _owner_provenance_errors(source: dict, entry: dict) -> list[str]:
 def _open_license_errors(source: dict, entry: dict, use: str) -> list[str]:
     errors = []
     if entry.get("evidence_type") == "written_permission":
-        grant = entry.get("grant")
+        grant = entry.get("grant") or source.get("grant")
         if not isinstance(grant, dict) or not all(str(grant.get(k, "")).strip()
                                                   for k in ("grantor", "date", "wording", "kept_at")):
             errors.append("a written grant must record grant.grantor, grant.date, grant.wording and grant.kept_at")
@@ -242,10 +246,20 @@ def entry_errors(entry: Any, source: dict, use: str) -> list[str]:
         reasons = "; ".join(escalation_reasons(source, entry)) or "the source is not marked owner_original"
         errors.append(f"path {path} is not available here ({reasons}); decide it on Path C")
     if path == "restricted":
-        independent = [v for v in (verified or []) if v != decided_by]
-        if not independent:
-            errors.append("Path C needs an independent verifier: verified_by must name someone other than "
-                          "decided_by")
+        sole_release = entry.get("owner_sole_release") is True
+        if sole_release:
+            if use not in OWNER_SOLE_RELEASE_USES:
+                errors.append(
+                    f"owner_sole_release is permitted only for {', '.join(sorted(OWNER_SOLE_RELEASE_USES))}, "
+                    f"not {use} (high-risk uses still require an independent verifier)"
+                )
+            elif not OWNER_CODE.match(str(decided_by)):
+                errors.append("owner_sole_release requires decided_by to be an owner roster code (O01, ...)")
+        else:
+            independent = [v for v in (verified or []) if v != decided_by]
+            if not independent:
+                errors.append("Path C needs an independent verifier: verified_by must name someone other than "
+                              "decided_by")
         if entry.get("evidence_type") in SUPPORTING_EVIDENCE and entry.get("underlying_rights_checked") is not True:
             errors.append("a CC0 declaration, open license, publisher permission or written grant clears only "
                           "after underlying_rights_checked is true")
@@ -656,6 +670,11 @@ def main(argv: list[str] | None = None) -> None:
     decide.add_argument("--license")
     decide.add_argument("--attribution")
     decide.add_argument("--underlying-rights-checked", action="store_true")
+    decide.add_argument("--owner-sole-release", action="store_true",
+                        help="single-founder Path C self-verification by owner (display, retrieval, local_embeddings only)")
+    decide.add_argument("--provider-product", help="provider/tool name for provider_derived text")
+    decide.add_argument("--provider-terms-ref", help="provider terms reference for provider_derived text")
+    decide.add_argument("--provider-reviewed-on", help="date provider terms were reviewed (YYYY-MM-DD)")
     decide.add_argument("--on", help="decision date, YYYY-MM-DD (default today)")
     decide.add_argument("--dry-run", action="store_true")
     attest = sub.choices["attest"]
@@ -707,6 +726,14 @@ def main(argv: list[str] | None = None) -> None:
         entry["attribution"] = args.attribution
     if args.underlying_rights_checked:
         entry["underlying_rights_checked"] = True
+    if args.owner_sole_release:
+        entry["owner_sole_release"] = True
+    if args.provider_product or args.provider_terms_ref or args.provider_reviewed_on:
+        entry["provider_terms"] = {
+            "product": args.provider_product or "",
+            "terms_reference": args.provider_terms_ref or "",
+            "reviewed_on": args.provider_reviewed_on or (args.on or _dt.date.today().isoformat()),
+        }
     try:
         new = record_decision(register, args.source, args.use, entry)
     except ValueError as error:

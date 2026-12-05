@@ -1,21 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Siamsil">
-  <!-- The Siamsil icon: a flat drawing of the quill and books, for favicons and app icons (design/brand/README.md). -->
-  <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#1b3a63"/>
-      <stop offset="1" stop-color="#102746"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="url(#tile)"/>
-  <g transform="translate(6.4 6.4) scale(0.8)">
-    <path fill="#d9b36c" d="M30.6 31.2 C30.8 21.5 36.8 11.6 52.5 4.5 C49.8 14.8 44.2 23.4 33.6 29.6 Z"/>
-    <path fill="none" stroke="#f8f4ea" stroke-width="1" stroke-linecap="round" opacity=".75" d="M31.4 30.4 C36 21.8 42.4 13.6 50.8 6.6"/>
-    <path fill="#f8f4ea" d="M9.5 30.4 C17.2 28.3 25.2 28.8 31.2 32 V44.2 C25 41.3 17.2 40.9 9.5 42.9 Z"/>
-    <path fill="#f8f4ea" d="M54.5 30.4 C46.8 28.3 38.8 28.8 32.8 32 V44.2 C39 41.3 46.8 40.9 54.5 42.9 Z"/>
-    <path fill="#d9b36c" d="M6.5 31.6 H8.6 V44.6 C17 42.4 25 42.8 32 46.2 C39 42.8 47 42.4 55.4 44.6 V31.6 H57.5 V47 C48 44.9 39.5 45.4 32 49 C24.5 45.4 16 44.9 6.5 47 Z"/>
-    <rect x="10" y="50.5" width="43" height="5" rx="1.6" fill="#f8f4ea"/>
-    <rect x="44" y="50.5" width="1.8" height="5" fill="#d9b36c"/>
-    <rect x="47.4" y="50.5" width="1.8" height="5" fill="#d9b36c"/>
-    <rect x="13" y="57" width="41" height="4.6" rx="1.6" fill="#d9b36c"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Siamsil</title><rect width="512" height="512" rx="104" fill="#183153"/><g transform="translate(80 80) scale(0.5482866043613707) translate(-305 -230)"><g xmlns="http://www.w3.org/2000/svg" fill="#ffffff">
+    <path d="M426 240H553C587 240 614 266 614 300V375C614 417 630 443 669 463C628 480 601 511 588 552C572 604 527 641 466 641H449C378 641 321 584 321 515V344C321 286 368 240 426 240Z" />
+    <path d="M700 240H827C885 240 932 287 932 345V379C932 413 905 441 871 441H727C679 441 640 402 640 354V300C640 267 667 240 700 240Z" />
+    <path d="M382 669H516C570 669 614 712 614 766V805C614 839 587 866 553 866H425C368 866 322 820 322 763V730C322 696 349 669 382 669Z" />
+    <path d="M768 472H828C886 472 933 519 933 577V762C933 819 886 866 829 866H702C668 866 641 839 641 805V750C641 705 613 671 567 649C592 632 610 607 621 571C637 515 697 472 768 472Z" />
   </g>
-</svg>
+</g></svg>

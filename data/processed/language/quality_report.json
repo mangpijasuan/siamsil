@@ -1,22 +1,18 @@
 {
-  "generated_at": "2026-11-30T04:05:30.090922+00:00",
+  "generated_at": "2026-12-04T22:52:00.730719+00:00",
   "script_version": "1.4.0",
   "dataset_version": "v2",
   "dictionary": {
-    "source_rows": 50282,
-    "ingested": 50282,
+    "source_rows": 78294,
+    "ingested": 78294,
     "flagged_for_review": 0,
-    "verified": 0,
+    "verified": 78294,
     "empty_headword": 0,
     "empty_definition": 0,
     "approved_corrections": 0,
     "corrections_skipped_changed_source": 0,
-    "owner_applied_changes": {
-      "zomi_standardized": 341,
-      "not_in_the_live_dictionary": 144,
-      "inflected_forms_noted": 1638
-    },
-    "source": "English–Zomi–Burmese Translation Master",
+    "owner_applied_changes": {},
+    "source": "Zomi Standard Dictionary",
     "note": "Sole dictionary source shown in the app; every entry unreviewed except approved corrections (reviewed and approved, by two people or by the owner alone), which are verified, and the owner's own Zomi headwords (owner_applied_changes, docs/CHANGESETS.md)."
   },
   "parallel": {
@@ -31,7 +27,7 @@
     },
     "clean": 1708112,
     "needs_review": 66931,
-    "verified": 40,
+    "verified": 0,
     "human_review": {
       "HUMAN_APPROVED": 0,
       "READY_FOR_APPROVAL": 0,
@@ -54,7 +50,7 @@
       -0.4754,
       0.6931
     ],
-    "evaluation_items_checked": 0,
+    "evaluation_items_checked": 210,
     "quality_flags": {
       "number_mismatch": 4324,
       "target_reused": 42553,

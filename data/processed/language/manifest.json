@@ -1,46 +1,41 @@
 {
   "name": "siamsil-language",
   "version": "v2",
-  "created_at": "2026-11-30T04:05:30.090922+00:00",
+  "created_at": "2026-12-04T22:52:00.730719+00:00",
   "script_version": "1.4.0",
   "database": {
     "path": "data/processed/language/siamsil_language.sqlite",
-    "bytes": 1670512640,
-    "sha256": "bf5335a55973c9a8ec2cdf1fc1deeb453a644922f20f53af7f9d047e70b495b8"
+    "bytes": 1641648128,
+    "sha256": "967a727b0adf5682a1e036d665371d515bb3f19f404eca7d13c16b9b75cd5265"
   },
   "counts": {
-    "dictionary_entries": 50282,
+    "dictionary_entries": 78294,
     "parallel_sentences": 1775043,
     "corpus_review_records": 0
   },
   "source_files": {
     "dictionary_master": {
-      "path": "siamsil-data/dictionary/sources/translation-master-v1.0.1/50K-English-Zomi-Burmese-Native-Expert-Review-v1.0.xlsx",
-      "bytes": 29579886,
-      "sha256": "640fea5182467a5ab1741240b8c64c255581410a36f0b619639933bd9252c77f"
+      "path": "siamsil-data/dictionary/szsd/master/Siamsil_SZSD_Master_Dictionary_75K_Zomi_Clean-v4.xlsx",
+      "bytes": 9272602,
+      "sha256": "e8563a0f1cdde0647611fb073a86fabde0b0ae9678ca1347f36ea25de96f0610"
     },
     "parallel_csv": {
       "path": "siamsil-data/parallel (9 parts, joined)",
       "bytes": 326426647,
       "sha256": "b50eb3e10e8bbd7ae550c0832464e6635326e57727c6055d4cf49ccd0a881f88"
     },
-    "corpus_revisions": {
-      "path": "corpus-revisions.jsonl",
-      "bytes": 13370,
-      "sha256": "53e1b36cf2b2d952066f057855f94c08523837326cf0d2aaa92a391a5c2710c3"
-    },
     "corpus_rules": {
       "path": "corpus-rules.jsonl",
       "bytes": 2056,
       "sha256": "d410118751aa3a2189f73155156f2fb5ec881939375b92cea858b86b2acd0ccb"
-    },
-    "applied_dictionary": {
-      "path": "applied.sqlite",
-      "bytes": 57749504,
-      "sha256": "5fad17b82be9b92a1e4efd2554869e90383c1128d1203e48c08d693718d3340b"
     }
   },
-  "evaluation_sets": [],
+  "evaluation_sets": [
+    {
+      "file": "en-zomi-v1.sources.csv",
+      "sha256": "6f06e40da3adb6b4994f5e95a97ceb4707646da5c1afc452910d409e1a8649e1"
+    }
+  ],
   "derivation": {
     "parallel_removals": {
       "file": "parallel-removals.jsonl",

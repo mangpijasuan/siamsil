@@ -1,0 +1,95 @@
+# Siamsil full stack for Coolify: Traefik (Coolify) -> web + api -> postgres.
+# Coolify terminates TLS and routes by domain; do not add Caddy here (ports 80/443 conflict).
+# Do not declare Coolify's proxy network here — Coolify attaches it when domains are set.
+# Local smoke: from this folder, `docker compose --env-file .env up -d --build`
+# Production: point Coolify at this compose file (or the git repo + this path).
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: siamsil
+      POSTGRES_USER: siamsil
+      # Use only letters and digits (openssl rand -hex 32): the password is placed inside a database URL.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U siamsil -d siamsil"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - siamsil_postgres:/var/lib/postgresql/data
+    # No ports: only containers on this network reach the database.
+
+  api:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SIAMSIL_ENVIRONMENT: production
+      SIAMSIL_DATABASE_URL: postgresql+psycopg://siamsil:${POSTGRES_PASSWORD}@postgres:5432/siamsil
+      SIAMSIL_DATABASE_REQUIRED: "true"
+      SIAMSIL_CORS_ORIGINS: "${SIAMSIL_CORS_ORIGINS:?set SIAMSIL_CORS_ORIGINS in .env}"
+      SIAMSIL_RATE_LIMIT_PER_MINUTE: ${SIAMSIL_RATE_LIMIT_PER_MINUTE:-120}
+      # Coolify/Traefik is the only public edge; trust its forwarded client address for rate limits.
+      FORWARDED_ALLOW_IPS: "*"
+      SIAMSIL_DATA_BUNDLE_S3_ENDPOINT: ${SIAMSIL_DATA_BUNDLE_S3_ENDPOINT:?}
+      SIAMSIL_DATA_BUNDLE_S3_BUCKET: ${SIAMSIL_DATA_BUNDLE_S3_BUCKET:-siamsil-data-bundle}
+      SIAMSIL_DATA_BUNDLE_S3_KEY: ${SIAMSIL_DATA_BUNDLE_S3_KEY:?}
+      SIAMSIL_DATA_BUNDLE_S3_ACCESS_KEY_ID: ${SIAMSIL_DATA_BUNDLE_S3_ACCESS_KEY_ID:?}
+      SIAMSIL_DATA_BUNDLE_S3_SECRET_ACCESS_KEY: ${SIAMSIL_DATA_BUNDLE_S3_SECRET_ACCESS_KEY:?}
+      SIAMSIL_DATA_BUNDLE_SHA256: ${SIAMSIL_DATA_BUNDLE_SHA256:?}
+      SIAMSIL_DATA_RELEASE_MANIFEST_SHA256: ${SIAMSIL_DATA_RELEASE_MANIFEST_SHA256:?set the release.json SHA-256 in .env}
+      SIAMSIL_DATA_RELEASE_MANIFEST_KEY: ${SIAMSIL_DATA_RELEASE_MANIFEST_KEY:-}
+      SIAMSIL_RIGHTS_SHA256: ${SIAMSIL_RIGHTS_SHA256:-}
+      # The 1.77M-pair parallel corpus is blocked in data/rights.json; keep it hidden.
+      SIAMSIL_SERVE_PARALLEL_CORPUS: ${SIAMSIL_SERVE_PARALLEL_CORPUS:-false}
+      # Optional: cleared CTranslate2 serving folder (docs/EXPERIMENTAL_TRANSLATION.md).
+      # Mount the folder into the api container (Coolify Persistent Storage), then set this path.
+      SIAMSIL_EXPERIMENTAL_MT_DIR: ${SIAMSIL_EXPERIMENTAL_MT_DIR:-}
+    volumes:
+      - siamsil_data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Allow time for the first bundle download and verification, followed by database migrations.
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=5)\"",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 600s
+    expose:
+      - "8000"
+    # In Coolify, assign domain api.siamsil.org to this service (port 8000).
+
+  web:
+    build:
+      context: ../../frontend
+      dockerfile: Dockerfile
+      args:
+        # Baked into the Next.js client bundle and next.config rewrites at build time.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.siamsil.org}
+        SIAMSIL_API_URL: ${SIAMSIL_API_URL_BUILD:-https://api.siamsil.org}
+        SIAMSIL_SITE_URL: ${SIAMSIL_SITE_URL:-https://siamsil.org}
+    restart: unless-stopped
+    environment:
+      # Server-side fetches use the Docker service name (same pattern as root docker-compose.yml).
+      SIAMSIL_API_URL: http://api:8000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.siamsil.org}
+      SIAMSIL_SITE_URL: ${SIAMSIL_SITE_URL:-https://siamsil.org}
+    depends_on:
+      api:
+        condition: service_healthy
+    expose:
+      - "3002"
+    # In Coolify, assign domains siamsil.org and www.siamsil.org to this service (port 3002).
+
+volumes:
+  siamsil_postgres:
+  siamsil_data:

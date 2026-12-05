@@ -36,7 +36,7 @@ Siamsil grows from the digital home for the Zomi language into a literacy platfo
 
 ## Siamsil products
 
-Siamsil is one platform with several products, all on one Siamsil account (principle 11). Products are named "Siamsil" and a plain word, written as two words: Siamsil AI, Siamsil Library, Siamsil Docs. Each serves the language or the people who write and learn in it.
+Siamsil is one platform with several products, all on one Siamsil account (principle 11). Products are named "Siamsil" and a plain word, written as two words: Siamsil Intelligence (SI), Siamsil Library, Siamsil Docs. Each serves the language or the people who write and learn in it.
 
 | Product | What it is | Status |
 |---|---|---|

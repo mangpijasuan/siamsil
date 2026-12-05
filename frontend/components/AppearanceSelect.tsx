@@ -4,10 +4,10 @@ import { useEffect, useSyncExternalStore } from "react";
 import {
   APPEARANCE_EVENT,
   APPEARANCE_KEY,
-  DARK_QUERY,
   DEFAULT_APPEARANCE,
+  LEGACY_APPEARANCE_KEY,
   normalizeAppearance,
-  resolveAppearance,
+  readAppearance,
 } from "@/lib/appearance";
 import type { Appearance } from "@/lib/appearance";
 
@@ -17,42 +17,42 @@ let visitOnlyMode: Appearance | null = null;
 function read(): Appearance {
   if (visitOnlyMode) return visitOnlyMode;
   try {
-    return normalizeAppearance(localStorage.getItem(APPEARANCE_KEY));
+    return readAppearance(localStorage);
   } catch {
     return DEFAULT_APPEARANCE;
   }
 }
 
 function apply(mode: Appearance) {
-  const shown = resolveAppearance(mode, window.matchMedia(DARK_QUERY).matches);
-  document.documentElement.setAttribute("data-app-theme", shown);
-  document.documentElement.style.colorScheme = shown;
+  document.documentElement.setAttribute("data-app-theme", mode);
+  document.documentElement.style.colorScheme = mode;
   window.dispatchEvent(new Event(APPEARANCE_EVENT));
 }
 
 function subscribe(listener: () => void) {
-  const media = window.matchMedia(DARK_QUERY);
-  const onSystem = () => {
-    if (read() === "system") apply("system");
-  };
   window.addEventListener(APPEARANCE_EVENT, listener);
-  window.addEventListener("storage", listener);
-  media.addEventListener("change", onSystem);
   return () => {
     window.removeEventListener(APPEARANCE_EVENT, listener);
-    window.removeEventListener("storage", listener);
-    media.removeEventListener("change", onSystem);
   };
 }
 
-/** The Light / Dark / System choice. The saved mode is applied before paint by the boot script; this keeps it in step. */
+/** Keep all routes synchronized with changes made in another tab, including the Bible reader. */
+export function AppearanceSync() {
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.storageArea === localStorage && (event.key === APPEARANCE_KEY || event.key === LEGACY_APPEARANCE_KEY || event.key === null)) {
+        visitOnlyMode = null;
+        apply(read());
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+  return null;
+}
+
 export default function AppearanceSelect() {
   const mode = useSyncExternalStore(subscribe, read, () => DEFAULT_APPEARANCE);
-
-  // After client-side navigation the boot script does not run again, so re-assert the saved mode.
-  useEffect(() => {
-    apply(mode);
-  }, [mode]);
 
   return (
     <select
@@ -70,9 +70,8 @@ export default function AppearanceSelect() {
         apply(next);
       }}
     >
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
-      <option value="system">System</option>
+      <option value="light">Standard Light</option>
+      <option value="dark">Dark Mode</option>
     </select>
   );
 }

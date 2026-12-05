@@ -52,6 +52,8 @@ A decision is escalated to Path C automatically, and an A or B decision on it au
 
 Path C needs evidence, `underlying_rights_checked` where the evidence is someone else's grant or license, and an independent verifier.
 
+**Single-founder release rule (`owner_sole_release`, owner decision 2026-12-04):** While Siamsil is operated by a single founder (`O01`), a Path C decision for the low/medium-risk live-application uses — **`display`, `retrieval`, and `local_embeddings`** — may be self-verified by an owner roster code (`O01`…) when `"owner_sole_release": true` is explicitly recorded on the decision. All other Path C requirements (evidence, `provider_terms` for `provider_derived` text, `underlying_rights_checked` where applicable) still apply. High-risk uses — **`train`, `redistribute`, `commercial_inference`, and `external_llm`** — remain strictly gated on an independent verifier (`verified_by` other than `decided_by`) and third-party/provider terms; `rights_policy.py` rejects `owner_sole_release` on those uses.
+
 ## The seven uses
 
 | Use | What it covers | Risk | Legacy column |

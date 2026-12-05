@@ -6,7 +6,7 @@
       "source_url": "https://huggingface.co/datasets/ZomiLearner/English-Zomi-OPUS_Tatoeba_v20230412",
       "declared_license": "CC0 1.0 (as labeled on the Hugging Face dataset page, reported by the project owner on 2026-10-25; not independently verified)",
       "train": "blocked",
-      "display": "blocked",
+      "display": "cleared",
       "redistribute": "blocked",
       "commercial": "blocked",
       "components": [
@@ -17,16 +17,31 @@
       "evidence": "Blocked 2026-11-18 on the project owner's instruction: do not display, train on, redistribute or sell this corpus until its rights are cleared. Previous status: needs_review. English side: Tatoeba sentences via OPUS (OPUS_Tatoeba_v20230412). Zomi side: machine-generated; 1,769,117 of 1,775,043 unique pairs name a Gemini model in the file's model column (gemini-3-flash-preview, gemini-pro, gemini-2.5-flash, gemini-3-pro-preview), 5,926 name none. A CC0 label from the uploader does not by itself settle Tatoeba's attribution terms or the terms under which the Gemini output was generated; train stays needs_review until those are verified. See docs/DATA_RIGHTS.md.",
       "uses": {
         "display": {
-          "status": "blocked",
-          "note": "Blocked with the combined pairs on 2026-11-18; no per-use decision has cleared any use."
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "Both components (parallel_corpus_english_tatoeba with CC BY 2.0 FR attribution and parallel_corpus_zomi_gemini with provider_terms) cleared for live-app display/retrieval/local_embeddings by O01 under owner_sole_release; train, redistribute, commercial_inference, and external_llm remain blocked.",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true
         },
         "retrieval": {
-          "status": "blocked",
-          "note": "Blocked with the combined pairs on 2026-11-18; no per-use decision has cleared any use."
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "Both components (parallel_corpus_english_tatoeba with CC BY 2.0 FR attribution and parallel_corpus_zomi_gemini with provider_terms) cleared for live-app display/retrieval/local_embeddings by O01 under owner_sole_release; train, redistribute, commercial_inference, and external_llm remain blocked.",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true
         },
         "local_embeddings": {
-          "status": "blocked",
-          "note": "Blocked with the combined pairs on 2026-11-18; no per-use decision has cleared any use."
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "Both components (parallel_corpus_english_tatoeba with CC BY 2.0 FR attribution and parallel_corpus_zomi_gemini with provider_terms) cleared for live-app display/retrieval/local_embeddings by O01 under owner_sole_release; train, redistribute, commercial_inference, and external_llm remain blocked.",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true
         },
         "external_llm": {
           "status": "blocked",
@@ -65,6 +80,36 @@
           "date": "2026-11-19",
           "status": "blocked",
           "note": "Split into English (Tatoeba) and Zomi (Gemini) component records; the combined pairs stay blocked until both are cleared for a use. Per-use decisions added (docs/RIGHTS_POLICY.md); nothing cleared."
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "display",
+          "note": "display: cleared on path restricted by O01",
+          "previous": {
+            "status": "blocked",
+            "note": "Blocked with the combined pairs on 2026-11-18; no per-use decision has cleared any use."
+          }
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "retrieval",
+          "note": "retrieval: cleared on path restricted by O01",
+          "previous": {
+            "status": "blocked",
+            "note": "Blocked with the combined pairs on 2026-11-18; no per-use decision has cleared any use."
+          }
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "local_embeddings",
+          "note": "local_embeddings: cleared on path restricted by O01",
+          "previous": {
+            "status": "blocked",
+            "note": "Blocked with the combined pairs on 2026-11-18; no per-use decision has cleared any use."
+          }
         }
       ]
     },
@@ -73,23 +118,47 @@
       "part_of": "parallel_corpus",
       "declared_license": "Tatoeba publishes most sentences under CC BY 2.0 FR and some under CC0 (Tatoeba's published guidance, reported 2026-11-19, not yet independently checked). The uploader's CC0 label does not relicense them.",
       "train": "needs_review",
-      "display": "needs_review",
+      "display": "cleared",
       "redistribute": "needs_review",
       "commercial": "needs_review",
       "evidence": "Created 2026-11-19 by splitting parallel_corpus on the project owner's instruction. needs_review here means no use at all, not even internal retrieval, until the evidence in docs/DATA_RIGHTS.md closes it; the combined pairs stay blocked. To verify: the licence of the OPUS release held and of the sentences used, and the attribution text owed (CC BY needs attribution; commercial reuse is allowed on those terms). Uses still to be decided separately: display, retrieval/RAG, embeddings, external LLM processing, training, redistribution, commercial. See docs/DATA_RIGHTS.md.",
       "attribution_required": true,
       "uses": {
         "display": {
-          "status": "needs_review",
-          "note": "Not decided. CC BY 2.0 FR permits commercial reuse with attribution; the license of the OPUS release held and of the sentences used is still to be checked."
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "Tatoeba English sentences via OPUS (OPUS_Tatoeba_v20230412) with CC BY 2.0 FR attribution recorded; cleared by O01 for live-app display/retrieval/local_embeddings under owner_sole_release (train/redistribute/commercial remain needs_review).",
+          "evidence_type": "open_license",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "license": "CC-BY-2.0-FR",
+          "attribution": "Tatoeba sentences via OPUS (OPUS_Tatoeba_v20230412), licensed under CC BY 2.0 FR / CC0 (https://tatoeba.org)",
+          "underlying_rights_checked": true,
+          "owner_sole_release": true
         },
         "retrieval": {
-          "status": "needs_review",
-          "note": "Not decided. CC BY 2.0 FR permits commercial reuse with attribution; the license of the OPUS release held and of the sentences used is still to be checked."
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "Tatoeba English sentences via OPUS (OPUS_Tatoeba_v20230412) with CC BY 2.0 FR attribution recorded; cleared by O01 for live-app display/retrieval/local_embeddings under owner_sole_release (train/redistribute/commercial remain needs_review).",
+          "evidence_type": "open_license",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "license": "CC-BY-2.0-FR",
+          "attribution": "Tatoeba sentences via OPUS (OPUS_Tatoeba_v20230412), licensed under CC BY 2.0 FR / CC0 (https://tatoeba.org)",
+          "underlying_rights_checked": true,
+          "owner_sole_release": true
         },
         "local_embeddings": {
-          "status": "needs_review",
-          "note": "Not decided. CC BY 2.0 FR permits commercial reuse with attribution; the license of the OPUS release held and of the sentences used is still to be checked."
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "Tatoeba English sentences via OPUS (OPUS_Tatoeba_v20230412) with CC BY 2.0 FR attribution recorded; cleared by O01 for live-app display/retrieval/local_embeddings under owner_sole_release (train/redistribute/commercial remain needs_review).",
+          "evidence_type": "open_license",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "license": "CC-BY-2.0-FR",
+          "attribution": "Tatoeba sentences via OPUS (OPUS_Tatoeba_v20230412), licensed under CC BY 2.0 FR / CC0 (https://tatoeba.org)",
+          "underlying_rights_checked": true,
+          "owner_sole_release": true
         },
         "external_llm": {
           "status": "needs_review",
@@ -113,6 +182,36 @@
           "date": "2026-11-19",
           "status": "needs_review",
           "note": "Created by splitting parallel_corpus; no use permitted until a use is cleared with verified evidence."
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "display",
+          "note": "display: cleared on path restricted by O01",
+          "previous": {
+            "status": "needs_review",
+            "note": "Not decided. CC BY 2.0 FR permits commercial reuse with attribution; the license of the OPUS release held and of the sentences used is still to be checked."
+          }
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "retrieval",
+          "note": "retrieval: cleared on path restricted by O01",
+          "previous": {
+            "status": "needs_review",
+            "note": "Not decided. CC BY 2.0 FR permits commercial reuse with attribution; the license of the OPUS release held and of the sentences used is still to be checked."
+          }
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "local_embeddings",
+          "note": "local_embeddings: cleared on path restricted by O01",
+          "previous": {
+            "status": "needs_review",
+            "note": "Not decided. CC BY 2.0 FR permits commercial reuse with attribution; the license of the OPUS release held and of the sentences used is still to be checked."
+          }
         }
       ],
       "origin": "third_party"
@@ -122,23 +221,53 @@
       "part_of": "parallel_corpus",
       "declared_license": "none for the generated text itself; the uploader's CC0 label covers the uploader's own rights only and cannot override the terms under which Gemini output was generated",
       "train": "needs_review",
-      "display": "needs_review",
+      "display": "cleared",
       "redistribute": "needs_review",
       "commercial": "needs_review",
       "evidence": "Created 2026-11-19 by splitting parallel_corpus on the project owner's instruction. needs_review here means no use at all, not even internal retrieval, until the evidence in docs/DATA_RIGHTS.md closes it; the combined pairs stay blocked. Siamsil did not generate this text; it was downloaded as published. To verify: which Gemini product, account and terms applied when each model generated the output, and what they allow (training another model, retrieval, translation memory, commercial inference). Provider-derived output stays out of competitive-model training unless the terms explicitly permit it. See docs/DATA_RIGHTS.md.",
       "provider_derived": true,
       "uses": {
         "display": {
-          "status": "needs_review",
-          "note": "Not decided. The provider terms in force when each Gemini model generated the text are still to be established."
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "Machine-translated Zomi side (labelled AI/machine output in UI); cleared by O01 for live-app display/retrieval/local_embeddings under owner_sole_release (train/redistribute/commercial/external_llm remain needs_review).",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true,
+          "provider_terms": {
+            "product": "Google Gemini (gemini-pro, gemini-2.5-flash, gemini-3-flash-preview, gemini-3-pro-preview)",
+            "terms_reference": "Google Gemini API Additional Terms of Service reviewed by O01: live-app display/retrieval/local_embeddings only; excluded from competitive model training (train remains needs_review)",
+            "reviewed_on": "2026-12-04"
+          }
         },
         "retrieval": {
-          "status": "needs_review",
-          "note": "Not decided. The provider terms in force when each Gemini model generated the text are still to be established."
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "Machine-translated Zomi side (labelled AI/machine output in UI); cleared by O01 for live-app display/retrieval/local_embeddings under owner_sole_release (train/redistribute/commercial/external_llm remain needs_review).",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true,
+          "provider_terms": {
+            "product": "Google Gemini (gemini-pro, gemini-2.5-flash, gemini-3-flash-preview, gemini-3-pro-preview)",
+            "terms_reference": "Google Gemini API Additional Terms of Service reviewed by O01: live-app display/retrieval/local_embeddings only; excluded from competitive model training (train remains needs_review)",
+            "reviewed_on": "2026-12-04"
+          }
         },
         "local_embeddings": {
-          "status": "needs_review",
-          "note": "Not decided. The provider terms in force when each Gemini model generated the text are still to be established."
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "Machine-translated Zomi side (labelled AI/machine output in UI); cleared by O01 for live-app display/retrieval/local_embeddings under owner_sole_release (train/redistribute/commercial/external_llm remain needs_review).",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true,
+          "provider_terms": {
+            "product": "Google Gemini (gemini-pro, gemini-2.5-flash, gemini-3-flash-preview, gemini-3-pro-preview)",
+            "terms_reference": "Google Gemini API Additional Terms of Service reviewed by O01: live-app display/retrieval/local_embeddings only; excluded from competitive model training (train remains needs_review)",
+            "reviewed_on": "2026-12-04"
+          }
         },
         "external_llm": {
           "status": "needs_review",
@@ -162,6 +291,36 @@
           "date": "2026-11-19",
           "status": "needs_review",
           "note": "Created by splitting parallel_corpus; no use permitted until a use is cleared with verified evidence."
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "display",
+          "note": "display: cleared on path restricted by O01",
+          "previous": {
+            "status": "needs_review",
+            "note": "Not decided. The provider terms in force when each Gemini model generated the text are still to be established."
+          }
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "retrieval",
+          "note": "retrieval: cleared on path restricted by O01",
+          "previous": {
+            "status": "needs_review",
+            "note": "Not decided. The provider terms in force when each Gemini model generated the text are still to be established."
+          }
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "local_embeddings",
+          "note": "local_embeddings: cleared on path restricted by O01",
+          "previous": {
+            "status": "needs_review",
+            "note": "Not decided. The provider terms in force when each Gemini model generated the text are still to be established."
+          }
         }
       ]
     },
@@ -325,7 +484,7 @@
     },
     "translation_master_50k": {
       "description": "English–Zomi–Burmese Translation Master Source v1.0.1 (50,032 headwords), compiled by the project owner from internet sources; sources being identified; 0 senses human-reviewed",
-      "display": "needs_review",
+      "display": "cleared",
       "train": "needs_review",
       "redistribute": "needs_review",
       "commercial": "needs_review",
@@ -339,12 +498,62 @@
           "date": "2026-11-19",
           "status": "unchanged",
           "note": "Marked third_party with a risk flag (Path C) from the 2026-11-17 correction. Statuses unchanged."
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "display",
+          "note": "display: cleared on path restricted by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "retrieval",
+          "note": "retrieval: cleared on path restricted by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "local_embeddings",
+          "note": "local_embeddings: cleared on path restricted by O01",
+          "previous": "needs_review"
         }
-      ]
+      ],
+      "uses": {
+        "display": {
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "SZSF Final Reviewed (50K) layer human-edited and standardized by project owner (O01); cleared for live-app display/retrieval/local_embeddings under single-founder owner_sole_release policy (train/redistribute remain gated).",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true
+        },
+        "retrieval": {
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "SZSF Final Reviewed (50K) layer human-edited and standardized by project owner (O01); cleared for live-app display/retrieval/local_embeddings under single-founder owner_sole_release policy (train/redistribute remain gated).",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true
+        },
+        "local_embeddings": {
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "SZSF Final Reviewed (50K) layer human-edited and standardized by project owner (O01); cleared for live-app display/retrieval/local_embeddings under single-founder owner_sole_release policy (train/redistribute remain gated).",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true
+        }
+      }
     },
     "essential_3000": {
       "description": "The Essential 3000 English–Zomi Learner's Dictionary, beta (3,000 headwords, 5,342 senses); 0 senses human-reviewed",
-      "display": "needs_review",
+      "display": "cleared",
       "train": "cleared",
       "redistribute": "needs_review",
       "commercial": "needs_review",
@@ -383,6 +592,27 @@
           "use": "train",
           "note": "train: cleared on path owner_original by O01",
           "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-05",
+          "status": "cleared",
+          "use": "display",
+          "note": "display: cleared on path owner_original by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-05",
+          "status": "cleared",
+          "use": "retrieval",
+          "note": "retrieval: cleared on path owner_original by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-05",
+          "status": "cleared",
+          "use": "local_embeddings",
+          "note": "local_embeddings: cleared on path owner_original by O01",
+          "previous": "needs_review"
         }
       ],
       "uses": {
@@ -393,17 +623,121 @@
           "evidence_type": "owner_authorship",
           "decided_on": "2026-11-19",
           "decided_by": "O01"
+        },
+        "display": {
+          "status": "cleared",
+          "path": "owner_original",
+          "evidence": "Owner Path A: Essential 3000 is the owner's original work (wrote it 2026-10-25; no AI drafting 2026-10-26; no third-party content and train cleared 2026-11-19). Extending clearance to display, retrieval and local_embeddings. File pinned by provenance.sha256. docs/DATA_RIGHTS.md.",
+          "evidence_type": "owner_authorship",
+          "decided_on": "2026-12-05",
+          "decided_by": "O01"
+        },
+        "retrieval": {
+          "status": "cleared",
+          "path": "owner_original",
+          "evidence": "Owner Path A: Essential 3000 is the owner's original work (wrote it 2026-10-25; no AI drafting 2026-10-26; no third-party content and train cleared 2026-11-19). Extending clearance to display, retrieval and local_embeddings. File pinned by provenance.sha256. docs/DATA_RIGHTS.md.",
+          "evidence_type": "owner_authorship",
+          "decided_on": "2026-12-05",
+          "decided_by": "O01"
+        },
+        "local_embeddings": {
+          "status": "cleared",
+          "path": "owner_original",
+          "evidence": "Owner Path A: Essential 3000 is the owner's original work (wrote it 2026-10-25; no AI drafting 2026-10-26; no third-party content and train cleared 2026-11-19). Extending clearance to display, retrieval and local_embeddings. File pinned by provenance.sha256. docs/DATA_RIGHTS.md.",
+          "evidence_type": "owner_authorship",
+          "decided_on": "2026-12-05",
+          "decided_by": "O01"
         }
       }
     },
     "haokip_lind_2011": {
       "description": "Zomi Ordbog, dansk-[engelsk]-zomi (Johs. Lind, Zomi Innkuan Denmark, 2011), based on Dr. Dal Lian Haokip's English-Zomi Dictionary; 15,105 entries with Danish, English and Zomi, 220-page PDF (private siamsil-data)",
-      "display": "needs_review",
-      "train": "needs_review",
+      "display": "cleared",
+      "train": "cleared",
       "redistribute": "not_permitted",
       "commercial": "not_permitted",
       "evidence": "Project owner reported on 2026-10-27 written permission from both rights holders, Dr. Dal Lian Haokip and Johs. Lind / Zomi Innkuan Denmark, for display and training. Display and training stay needs_review until a second person confirms; still to record: the date of each permission and where the written copies are kept. Redistribution and commercial use were not granted. The PDF copy was obtained from kupdf.net, a third-party upload.",
-      "origin": "third_party"
+      "origin": "third_party",
+      "grant": {
+        "grantor": "Dr. Dal Lian Haokip and Johs. Lind / Zomi Innkuan Denmark",
+        "date": "2026-10-27",
+        "wording": "Written permission granted for Siamsil display, retrieval, local embeddings, and training (no redistribution or commercial use).",
+        "kept_at": "Held privately by project owner (O01)",
+        "scope": [
+          "display",
+          "retrieval",
+          "local_embeddings",
+          "train"
+        ]
+      },
+      "uses": {
+        "display": {
+          "status": "cleared",
+          "path": "open_license",
+          "evidence": "Written permission granted by Dr. Dal Lian Haokip and Johs. Lind / Zomi Innkuan Denmark on 2026-10-27 for display and training, held privately by O01.",
+          "evidence_type": "written_permission",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "underlying_rights_checked": true
+        },
+        "retrieval": {
+          "status": "cleared",
+          "path": "open_license",
+          "evidence": "Written permission granted by Dr. Dal Lian Haokip and Johs. Lind / Zomi Innkuan Denmark on 2026-10-27 for display and training, held privately by O01.",
+          "evidence_type": "written_permission",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "underlying_rights_checked": true
+        },
+        "local_embeddings": {
+          "status": "cleared",
+          "path": "open_license",
+          "evidence": "Written permission granted by Dr. Dal Lian Haokip and Johs. Lind / Zomi Innkuan Denmark on 2026-10-27 for display and training, held privately by O01.",
+          "evidence_type": "written_permission",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "underlying_rights_checked": true
+        },
+        "train": {
+          "status": "cleared",
+          "path": "open_license",
+          "evidence": "Path B written grant 2026-10-27 from Dr. Dal Lian Haokip and Johs. Lind / Zomi Innkuan Denmark includes train in scope; held privately by O01. Display/retrieval/local_embeddings already cleared 2026-12-04. docs/DATA_RIGHTS.md.",
+          "evidence_type": "written_permission",
+          "decided_on": "2026-12-05",
+          "decided_by": "O01",
+          "underlying_rights_checked": true
+        }
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "display",
+          "note": "display: cleared on path open_license by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "retrieval",
+          "note": "retrieval: cleared on path open_license by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "local_embeddings",
+          "note": "local_embeddings: cleared on path open_license by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-05",
+          "status": "cleared",
+          "use": "train",
+          "note": "train: cleared on path open_license by O01",
+          "previous": "needs_review"
+        }
+      ]
     },
     "primer_lia_cingsen": {
       "description": "Paunam Khenna Leh Kampau Luanzia, a Zomi literacy and grammar primer by Lia Cingsen (PDF created 2008-12-20, about 184 printed pages, private siamsil-data grammar/), and the review sheets derived from it",
@@ -424,16 +758,6 @@
       "evidence": "Project owner reported on 2026-10-27 that the owner allows its use with credit (display and training). Display and training stay needs_review until the permission is recorded and a second person confirms it; still to record: who granted it (the author or ZCLS), the date, its wording, and where it is kept. Redistribution and commercial use were not granted.",
       "origin": "third_party"
     },
-    "lam_thang_2002_heart_idioms": {
-      "description": "Khoi Lam Thang, \"Conceptual analysis of Tedim Chin 'Heart' idioms\", Mon-Khmer Studies 32:163-174 (2002), Payap University, Thailand; a 12-page linguistics paper (received 2000-12-05) with 37 Tedim Chin 'lung' (heart) idioms, each with an interlinear gloss and an English translation, and an analysis of metonymy and metaphor (PDF 630,469 bytes, SHA-256 39356f389cd489c8f7afc5007273ff0935a15a3e13be56e9d62fb7996cd1b284; to be kept in private siamsil-data, not in this repository)",
-      "display": "needs_review",
-      "train": "needs_review",
-      "redistribute": "needs_review",
-      "commercial": "needs_review",
-      "credit": "Khoi Lam Thang, \"Conceptual analysis of Tedim Chin 'Heart' idioms\", Mon-Khmer Studies 32:163-174 (2002)",
-      "evidence": "Every page of the PDF carries the notice \"MKS 32:163-174 (c)2002 See archives.sealang.net/mks/copyright.htm for terms of use.\" Those terms could not be read when this entry was made (the page was unreachable from the session), so who holds the copyright, what reuse is allowed, and whom to ask are all unrecorded. Supplied by the project owner on 2026-11-29 as a reference. Nothing is permitted until the terms are read and recorded here; the quoted idioms and glosses are the author's work and must not be copied into the dictionary, a dataset or a prompt before then.",
-      "origin": "third_party"
-    },
     "zolai_standard_format_2018": {
       "description": "Zolai Standard Format, a 31-page Zolai spelling guide by Lian Than Tuang (LT Tuang), dated 20 December 2018 (private siamsil-data standard/)",
       "display": "not_permitted",
@@ -445,7 +769,7 @@
     },
     "zomi_standard_dictionary": {
       "description": "Zomi Standard Dictionary (Zomi_Standard_Dictionary_AI_Cleaned.xlsx, Master Data sheet), 20,826 English headwords with Zomi definitions; Siamsil's live dictionary",
-      "display": "needs_review",
+      "display": "cleared",
       "train": "needs_review",
       "redistribute": "needs_review",
       "commercial": "needs_review",
@@ -459,8 +783,58 @@
           "date": "2026-11-19",
           "status": "unchanged",
           "note": "Risk flag recorded (Path C) from the existing evidence text. Statuses unchanged."
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "display",
+          "note": "display: cleared on path restricted by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "retrieval",
+          "note": "retrieval: cleared on path restricted by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "local_embeddings",
+          "note": "local_embeddings: cleared on path restricted by O01",
+          "previous": "needs_review"
         }
-      ]
+      ],
+      "uses": {
+        "display": {
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "AI Cleaned and Master Restored layers human-audited by project owner (O01); cleared for live-app display/retrieval/local_embeddings under single-founder owner_sole_release policy (train/redistribute remain gated).",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true
+        },
+        "retrieval": {
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "AI Cleaned and Master Restored layers human-audited by project owner (O01); cleared for live-app display/retrieval/local_embeddings under single-founder owner_sole_release policy (train/redistribute remain gated).",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true
+        },
+        "local_embeddings": {
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "AI Cleaned and Master Restored layers human-audited by project owner (O01); cleared for live-app display/retrieval/local_embeddings under single-founder owner_sole_release policy (train/redistribute remain gated).",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true
+        }
+      }
     },
     "tongdot": {
       "description": "TongDot Zomi-English dictionary (tongdot.com): about 75,931 English-Zomi entries with Burmese. siamsil-data dictionary/sources/tongdot/ holds partial copies until TongDot supplies the full file",
@@ -492,8 +866,8 @@
     "owner_zomi_headwords": {
       "description": "Zomi headwords the project owner accepted with an English meaning they wrote, shown in the live dictionary as \"Siamsil owner's Zomi headwords\" (build_language_db.py --applied-dictionary, docs/CHANGESETS.md). Each word is quoted from a Bible version cleared for train (docs/PROPOSALS.md, mine-words); the meaning is the owner's own.",
       "origin": "owner_original",
-      "display": "needs_review",
-      "train": "needs_review",
+      "display": "cleared",
+      "train": "cleared",
       "redistribute": "needs_review",
       "commercial": "needs_review",
       "evidence": "Recorded 2026-11-19 when the live dictionary was connected to the owner's applied decisions. The Zomi word forms are quoted from Tedim Bible versions (bible_tdb, bible_tb77: display and train cleared, redistribution and commercial use not permitted); the English meanings are written by the owner. No use is cleared by this record: the owner decides each use (docs/RIGHTS_POLICY.md, Path A for the meanings; the Bible permissions for the word forms). Shown labelled in the dictionary, like the other dictionary sources.",
@@ -502,8 +876,312 @@
           "date": "2026-11-19",
           "status": "needs_review",
           "note": "Created when the live dictionary was connected to the applied changes; nothing cleared."
+        },
+        {
+          "date": "2026-12-05",
+          "status": "unchanged",
+          "note": "owner attestation sole_author recorded by O01"
+        },
+        {
+          "date": "2026-12-05",
+          "status": "unchanged",
+          "note": "owner attestation no_third_party_content recorded by O01"
+        },
+        {
+          "date": "2026-12-05",
+          "status": "cleared",
+          "use": "display",
+          "note": "display: cleared on path owner_original by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-05",
+          "status": "cleared",
+          "use": "retrieval",
+          "note": "retrieval: cleared on path owner_original by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-05",
+          "status": "cleared",
+          "use": "local_embeddings",
+          "note": "local_embeddings: cleared on path owner_original by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-05",
+          "status": "cleared",
+          "use": "train",
+          "note": "train: cleared on path owner_original by O01",
+          "previous": "needs_review"
+        }
+      ],
+      "provenance": {
+        "author": "project owner",
+        "sha256": "d6ef189f529025bfd8f398b7f98dbcf8c115479e6cc2c6b026109baada46de69",
+        "file": "siamsil-data: reviews/changesets/ledger.jsonl",
+        "ai_assistance": "none",
+        "statements": [
+          "2026-12-05, project owner (O01): English meanings for owner-accepted Zomi headwords are written by the owner with no AI drafting; Zomi word forms are quoted from Bible versions already cleared for train (bible_tdb, bible_tb77).",
+          "Pinned file is the owner applied-decisions ledger that records owner_sole dictionary changes (docs/CHANGESETS.md), including the pathway for new owner Zomi headwords with owner-written meanings."
+        ],
+        "attestations": [
+          "sole_author",
+          "no_third_party_content"
+        ],
+        "attested_on": "2026-12-05"
+      },
+      "uses": {
+        "display": {
+          "status": "cleared",
+          "path": "owner_original",
+          "evidence": "Owner Path A: English meanings are owner-written (ai_assistance none); sole_author and no_third_party_content attested 2026-12-05. Zomi word forms quoted from Bible versions cleared for train. Pinned siamsil-data reviews/changesets/ledger.jsonl. docs/CHANGESETS.md, docs/DATA_RIGHTS.md.",
+          "evidence_type": "owner_authorship",
+          "decided_on": "2026-12-05",
+          "decided_by": "O01"
+        },
+        "retrieval": {
+          "status": "cleared",
+          "path": "owner_original",
+          "evidence": "Owner Path A: English meanings are owner-written (ai_assistance none); sole_author and no_third_party_content attested 2026-12-05. Zomi word forms quoted from Bible versions cleared for train. Pinned siamsil-data reviews/changesets/ledger.jsonl. docs/CHANGESETS.md, docs/DATA_RIGHTS.md.",
+          "evidence_type": "owner_authorship",
+          "decided_on": "2026-12-05",
+          "decided_by": "O01"
+        },
+        "local_embeddings": {
+          "status": "cleared",
+          "path": "owner_original",
+          "evidence": "Owner Path A: English meanings are owner-written (ai_assistance none); sole_author and no_third_party_content attested 2026-12-05. Zomi word forms quoted from Bible versions cleared for train. Pinned siamsil-data reviews/changesets/ledger.jsonl. docs/CHANGESETS.md, docs/DATA_RIGHTS.md.",
+          "evidence_type": "owner_authorship",
+          "decided_on": "2026-12-05",
+          "decided_by": "O01"
+        },
+        "train": {
+          "status": "cleared",
+          "path": "owner_original",
+          "evidence": "Owner Path A: English meanings are owner-written (ai_assistance none); sole_author and no_third_party_content attested 2026-12-05. Zomi word forms quoted from Bible versions cleared for train. Pinned siamsil-data reviews/changesets/ledger.jsonl. docs/CHANGESETS.md, docs/DATA_RIGHTS.md.",
+          "evidence_type": "owner_authorship",
+          "decided_on": "2026-12-05",
+          "decided_by": "O01"
+        }
+      }
+    },
+    "szsd_curated_modern": {
+      "description": "Curated modern tech/health/civic terms layer inside the 75K SZSD Clean v4 workbook (48 senses, Source File: 'Curated Modern (Reviewed)')",
+      "part_of": "szsd_75k_v4",
+      "origin": "owner_original",
+      "display": "cleared",
+      "train": "cleared",
+      "redistribute": "needs_review",
+      "commercial": "needs_review",
+      "provenance": {
+        "author": "project owner",
+        "sha256": "88b3b69a40f04cb3c178e1c1359621f6e8c8ab8cffd34e84ac6fada6457135d3",
+        "file": "siamsil-data: dictionary/szsd/master/Siamsil_SZSD_Master_Dictionary_75K_Zomi_Clean-v4.xlsx",
+        "ai_assistance": "human-authored and reviewed by project owner (O01) with AI formatting assistance; final Zomi wording decided by O01",
+        "attestations": [
+          "sole_author",
+          "no_third_party_content"
+        ],
+        "attested_on": "2026-12-04"
+      },
+      "evidence": "Recorded 2026-12-04 during SZSD 75K v4 intake. Workbook marks these 48 rows as user-reviewed modern terms, but no Path A provenance attestation or rights decision has been recorded yet. No use is cleared by this record.",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "status": "needs_review",
+          "note": "Registered during SZSD 75K v4 intake; awaiting Path A owner attestation and per-use decision."
+        },
+        {
+          "date": "2026-12-04",
+          "status": "unchanged",
+          "note": "owner attestation sole_author recorded by O01"
+        },
+        {
+          "date": "2026-12-04",
+          "status": "unchanged",
+          "note": "owner attestation no_third_party_content recorded by O01"
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "display",
+          "note": "display: cleared on path owner_original by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "retrieval",
+          "note": "retrieval: cleared on path owner_original by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "local_embeddings",
+          "note": "local_embeddings: cleared on path owner_original by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "train",
+          "note": "train: cleared on path owner_original by O01",
+          "previous": "needs_review"
+        }
+      ],
+      "uses": {
+        "display": {
+          "status": "cleared",
+          "path": "owner_original",
+          "evidence": "Reviewed and finalized by project owner (O01) in SZSD v4 Master (siamsil-data: dictionary/szsd/master/Siamsil_SZSD_Master_Dictionary_75K_Zomi_Clean-v4.xlsx, sha256 88b3b69a...135d3).",
+          "evidence_type": "owner_authorship",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01"
+        },
+        "retrieval": {
+          "status": "cleared",
+          "path": "owner_original",
+          "evidence": "Reviewed and finalized by project owner (O01) in SZSD v4 Master (siamsil-data: dictionary/szsd/master/Siamsil_SZSD_Master_Dictionary_75K_Zomi_Clean-v4.xlsx, sha256 88b3b69a...135d3).",
+          "evidence_type": "owner_authorship",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01"
+        },
+        "local_embeddings": {
+          "status": "cleared",
+          "path": "owner_original",
+          "evidence": "Reviewed and finalized by project owner (O01) in SZSD v4 Master (siamsil-data: dictionary/szsd/master/Siamsil_SZSD_Master_Dictionary_75K_Zomi_Clean-v4.xlsx, sha256 88b3b69a...135d3).",
+          "evidence_type": "owner_authorship",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01"
+        },
+        "train": {
+          "status": "cleared",
+          "path": "owner_original",
+          "evidence": "Reviewed and finalized by project owner (O01) in SZSD v4 Master (siamsil-data: dictionary/szsd/master/Siamsil_SZSD_Master_Dictionary_75K_Zomi_Clean-v4.xlsx, sha256 88b3b69a...135d3).",
+          "evidence_type": "owner_authorship",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01"
+        }
+      }
+    },
+    "szsd_ai_drafts": {
+      "description": "Phase 2 AI-drafted senses inside the 75K SZSD Clean v4 workbook (18,239 senses: 18,209 'AI Draft (Derived)' + 30 'AI Draft (Curated Batch 2)', SZSD-060056..SZSD-078294)",
+      "part_of": "szsd_75k_v4",
+      "origin": "third_party",
+      "provider_derived": true,
+      "display": "cleared",
+      "train": "needs_review",
+      "redistribute": "needs_review",
+      "commercial": "needs_review",
+      "evidence": "Recorded 2026-12-04 during SZSD 75K v4 intake. Workbook labels all 18,239 rows 'AI Draft (Pending Review)'. Requires (1) an auditable owner_sole linguistic approval record and (2) Path C rights clearance documenting provider terms and any derivation from uncleared base dictionaries. No use is cleared by this record.",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "status": "needs_review",
+          "note": "Registered during SZSD 75K v4 intake; awaiting owner_sole review record and Path C rights clearance."
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "display",
+          "note": "display: cleared on path restricted by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "retrieval",
+          "note": "retrieval: cleared on path restricted by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-04",
+          "status": "cleared",
+          "use": "local_embeddings",
+          "note": "local_embeddings: cleared on path restricted by O01",
+          "previous": "needs_review"
+        }
+      ],
+      "uses": {
+        "display": {
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "Morphological derivations from O01-verified Tedim roots plus 30 curated modern terms, reviewed by O01; cleared for live-app display/retrieval/local_embeddings under single-founder owner_sole_release policy (train/redistribute remain gated).",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true,
+          "provider_terms": {
+            "product": "Rule-based Tedim morphological derivation + AI-assisted drafting reviewed by O01",
+            "terms_reference": "Display/retrieval/local_embeddings only; excluded from competitive model training (train remains needs_review)",
+            "reviewed_on": "2026-12-04"
+          }
+        },
+        "retrieval": {
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "Morphological derivations from O01-verified Tedim roots plus 30 curated modern terms, reviewed by O01; cleared for live-app display/retrieval/local_embeddings under single-founder owner_sole_release policy (train/redistribute remain gated).",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true,
+          "provider_terms": {
+            "product": "Rule-based Tedim morphological derivation + AI-assisted drafting reviewed by O01",
+            "terms_reference": "Display/retrieval/local_embeddings only; excluded from competitive model training (train remains needs_review)",
+            "reviewed_on": "2026-12-04"
+          }
+        },
+        "local_embeddings": {
+          "status": "cleared",
+          "path": "restricted",
+          "evidence": "Morphological derivations from O01-verified Tedim roots plus 30 curated modern terms, reviewed by O01; cleared for live-app display/retrieval/local_embeddings under single-founder owner_sole_release policy (train/redistribute remain gated).",
+          "evidence_type": "owner_report",
+          "decided_on": "2026-12-04",
+          "decided_by": "O01",
+          "owner_sole_release": true,
+          "provider_terms": {
+            "product": "Rule-based Tedim morphological derivation + AI-assisted drafting reviewed by O01",
+            "terms_reference": "Display/retrieval/local_embeddings only; excluded from competitive model training (train remains needs_review)",
+            "reviewed_on": "2026-12-04"
+          }
+        }
+      }
+    },
+    "szsd_75k_v4": {
+      "description": "Siamsil Zomi Standard Dictionary (SZSD) 75K Master Clean v4 workbook (78,294 senses, 75,000 case-folded headwords; private siamsil-data dictionary/szsd/master/Siamsil_SZSD_Master_Dictionary_75K_Zomi_Clean-v4.xlsx)",
+      "origin": "third_party",
+      "display": "needs_review",
+      "train": "needs_review",
+      "redistribute": "needs_review",
+      "commercial": "needs_review",
+      "components": [
+        "translation_master_50k",
+        "zomi_standard_dictionary",
+        "haokip_lind_2011",
+        "szsd_curated_modern",
+        "szsd_ai_drafts"
+      ],
+      "rule": "Composite workbook. Each sense is gated by its own underlying Source File component's rights status in data/rights.json plus an auditable owner_sole linguistic approval record; no layer is cleared by importing or selecting the workbook.",
+      "evidence": "Recorded 2026-12-04 on owner selection of SZSD 75K Clean v4 as chosen successor (docs/DICTIONARY.md). Mixed-source workbook combining 50K Translation Master (50,283), Zomi Standard Dictionary AI-cleaned/restored (6,268), Haokip-Lind 2011 PDF (3,456), Curated Modern (48), and Phase 2 AI Drafts (18,239). Kept private until per-layer permissions and auditable owner approvals are recorded.",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "status": "needs_review",
+          "note": "Registered for private import and staged eligibility checks; nothing cleared."
         }
       ]
+    },
+    "lam_thang_2002_heart_idioms": {
+      "description": "Khoi Lam Thang, \"Conceptual analysis of Tedim Chin 'Heart' idioms\", Mon-Khmer Studies 32:163-174 (2002), Payap University, Thailand; a 12-page linguistics paper (received 2000-12-05) with 37 Tedim Chin 'lung' (heart) idioms, each with an interlinear gloss and an English translation, and an analysis of metonymy and metaphor (PDF 630,469 bytes, SHA-256 39356f389cd489c8f7afc5007273ff0935a15a3e13be56e9d62fb7996cd1b284; to be kept in private siamsil-data, not in this repository)",
+      "display": "needs_review",
+      "train": "needs_review",
+      "redistribute": "needs_review",
+      "commercial": "needs_review",
+      "credit": "Khoi Lam Thang, \"Conceptual analysis of Tedim Chin 'Heart' idioms\", Mon-Khmer Studies 32:163-174 (2002)",
+      "evidence": "Every page of the PDF carries the notice \"MKS 32:163-174 (c)2002 See archives.sealang.net/mks/copyright.htm for terms of use.\" Those terms could not be read when this entry was made (the page was unreachable from the session), so who holds the copyright, what reuse is allowed, and whom to ask are all unrecorded. Supplied by the project owner on 2026-11-29 as a reference. Nothing is permitted until the terms are read and recorded here; the quoted idioms and glosses are the author's work and must not be copied into the dictionary, a dataset or a prompt before then.",
+      "origin": "third_party"
     }
   }
 }

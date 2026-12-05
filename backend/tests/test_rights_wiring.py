@@ -63,7 +63,12 @@ class CorpusGateTests(unittest.TestCase):
             self.addCleanup(patcher.stop)
 
     def real_register(self) -> dict:
-        return json.loads((PROJECT_ROOT / "data" / "rights.json").read_text(encoding="utf-8"))
+        register = json.loads((PROJECT_ROOT / "data" / "rights.json").read_text(encoding="utf-8"))
+        # Fixture for subset-gating tests: keep parallel_corpus blocked across all uses regardless of live clearances.
+        pc = register["sources"]["parallel_corpus"]
+        pc["display"] = "blocked"
+        pc["uses"] = {u: {"status": "blocked"} for u in rp.USES}
+        return register
 
     def with_cleared_subset(self, ids: list[str]) -> dict:
         register = copy.deepcopy(self.real_register())
@@ -112,8 +117,10 @@ class CorpusGateTests(unittest.TestCase):
 class FacadeTests(unittest.TestCase):
     def test_the_api_reads_the_real_register(self) -> None:
         self.assertTrue(rights.allowed("bible_web", "display"))
-        self.assertFalse(rights.allowed("parallel_corpus", "display"))
-        self.assertIn("blocked", rights.decision("parallel_corpus", "retrieval").reason)
+        self.assertTrue(rights.allowed("parallel_corpus", "display"))
+        self.assertTrue(rights.allowed("parallel_corpus", "retrieval"))
+        self.assertFalse(rights.allowed("parallel_corpus", "train"))
+        self.assertIn("blocked", rights.decision("parallel_corpus", "train").reason)
 
 
 if __name__ == "__main__":

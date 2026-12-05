@@ -4,7 +4,7 @@
 
 Do not disclose exploitable vulnerabilities, credentials, or private user information in a public issue.
 
-When GitHub private vulnerability reporting is enabled, use **Security → Report a vulnerability** in this repository. Otherwise, ask a maintainer for a secure private communication channel without posting exploit details publicly. No guaranteed response deadline or monitored security email is asserted here.
+Private vulnerability reporting is enabled on this repository: use **Security → Report a vulnerability**. That is the only supported private channel. Do not email exploit details or post them in an issue, discussion or pull request. This is a community project with a single maintainer, so no response deadline is guaranteed; reports are triaged as time allows.
 
 Include the affected code revision, impact, and a minimal non-destructive reproduction using synthetic data.
 

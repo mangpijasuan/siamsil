@@ -49,10 +49,13 @@ class OwnerRightsLedger(unittest.TestCase):
         self.assertEqual(readers, [])
 
     def test_restricted_sources_stay_denied_by_the_effective_checker(self) -> None:
-        for source in ("parallel_corpus", "zomi_bethel_church_web", "zolai_standard_format_2018"):
+        for source in ("zomi_bethel_church_web", "zolai_standard_format_2018"):
             for use in rights_policy.USE_RISK:
                 decision = rights_policy.authorize(self.sources, source, use)
                 self.assertFalse(decision.allowed, f"{source}/{use} must remain denied until evidence is recorded")
+        for use in ("train", "redistribute", "commercial_inference", "external_llm"):
+            decision = rights_policy.authorize(self.sources, "parallel_corpus", use)
+            self.assertFalse(decision.allowed, f"parallel_corpus/{use} must remain blocked")
 
     def test_external_llm_stays_denied_for_every_source_without_a_register_entry(self) -> None:
         for source in self.ledger["decisions"]:

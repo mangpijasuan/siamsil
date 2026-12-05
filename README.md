@@ -47,3 +47,7 @@ python ml_pipeline/scripts/build_language_db.py
 
 # 3. Start the stack (Web: 3002, API: 8001, DB: 55433)
 docker compose up --build
+
+## License
+
+The source code is released under the [MIT License](LICENSE). Language data, Bible text, lyrics, brand assets and models are **not** covered; see [LICENSE-SCOPE.md](LICENSE-SCOPE.md) and [data rights](docs/DATA_RIGHTS.md).

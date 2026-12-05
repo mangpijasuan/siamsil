@@ -43,6 +43,8 @@
 .ws-learning strong{font-size:26px;color:var(--ws-navy)}
 .ws-learning span{font-size:12px;color:var(--ws-muted)}
 .ws-data{margin-top:14px}
+.ws-appearance{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ws-appearance .app-theme-select{width:auto;min-width:180px;max-width:100%}
 .ws-data p{color:var(--ws-muted);font-size:14px;line-height:1.6;margin:0 0 12px;max-width:720px}
 .ws-actions{display:flex;flex-wrap:wrap;gap:10px}
 .ws-button{background:var(--ds-gold);border:0;border-radius:12px;color:#142544;font-weight:800;cursor:pointer;padding:12px 18px;min-height:44px}

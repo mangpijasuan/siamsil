@@ -99,6 +99,12 @@ def entry_zomi(entry: dict[str, Any]) -> str | None:
     return entry["zomi"] if entry.get("definition_language") == "en" else entry["definition"]
 
 
+def has_parallel_corpus(con: sqlite3.Connection) -> bool:
+    """True only when the database holds the parallel corpus; a withheld bundle has neither table."""
+    names = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    return {"parallel_sentences", "parallel_fts"} <= names
+
+
 def row_to_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
     if row is None:
         return None
@@ -134,7 +140,8 @@ class LanguageEngine:
             verified = con.execute(
                 "SELECT COUNT(*) FROM dictionary_entries WHERE verification_status = 'verified'"
             ).fetchone()[0]
-            parallel = con.execute("SELECT COUNT(*) FROM parallel_sentences").fetchone()[0]
+            parallel = (con.execute("SELECT COUNT(*) FROM parallel_sentences").fetchone()[0]
+                        if has_parallel_corpus(con) else 0)
         return {
             "dictionary_entries": dictionary,
             "verified_dictionary": verified,
@@ -351,6 +358,8 @@ class LanguageEngine:
         if not match:
             return []
         with self.connect() as con:
+            if not has_parallel_corpus(con):  # a bundle packaged without the corpus (release manifest: withheld)
+                return []
             return self._search_parallel_rows(con, query, match, limit, direction, cleared_ids)
 
     def _search_parallel_rows(self, con: sqlite3.Connection, query: str, match: str, limit: int, direction: str | None,

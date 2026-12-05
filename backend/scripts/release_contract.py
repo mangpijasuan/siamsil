@@ -176,6 +176,10 @@ def _check_v2(manifest: dict, contents: dict, *, strict: bool) -> list[str]:
     corpus = derivation.get("parallel_corpus") if isinstance(derivation, dict) else None
     if not isinstance(corpus, dict):
         problems.append("derivation.parallel_corpus is required")
+    elif corpus.get("withheld") is True:
+        # The corpus is left out of this bundle on purpose (its sources are not cleared; see package_data.py).
+        if not (isinstance(corpus.get("reason"), str) and corpus["reason"].strip()):
+            problems.append("derivation.parallel_corpus.withheld needs a reason")
     else:
         removed = corpus.get("removed")
         removals = corpus.get("removals_file")
@@ -246,10 +250,27 @@ def verify(manifest: object, *, environment: str, root: Path | None = None, full
         raise ReleaseVerificationError(problems)
 
 
+def _check_withheld(language_db: Path) -> list[str]:
+    """A withheld corpus is a claim the bundle can check: the database must not contain the corpus at all."""
+    if not Path(language_db).is_file():
+        return [f"language database not found: {language_db}"]
+    con = sqlite3.connect(f"file:{language_db}?mode=ro", uri=True)
+    try:
+        names = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    finally:
+        con.close()
+    leftover = sorted(names & {"parallel_sentences", "parallel_fts"})
+    if leftover:
+        return [f"derivation.parallel_corpus is withheld but the database still holds: {', '.join(leftover)}"]
+    return []
+
+
 def check_derivation(manifest: dict, removals_path: Path, language_db: Path) -> list[str]:
     """Reproduce the duplicate-removal claim: the record file matches its hash, its counts match the manifest, and
     every removed pair is represented exactly once among the kept rows of the language database."""
     corpus = ((manifest.get("derivation") or {}).get("parallel_corpus")) or {}
+    if corpus.get("withheld") is True:
+        return _check_withheld(language_db)
     declared = corpus.get("removals_file") or {}
     problems: list[str] = []
     removals_path = Path(removals_path)

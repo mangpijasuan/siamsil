@@ -50,6 +50,16 @@
       "path": "dictionary/sources/tongdot/tongdot_dictionary_first5000.txt",
       "sha256": "01d5936111f769728331a74f5e7edb44d1d9b426770fca3f19a1c3933eb58dd9",
       "rights": "tongdot"
+    },
+    "szsd_75k_v4": {
+      "title": "Siamsil Zomi Standard Dictionary (SZSD) 75K Master Clean v4",
+      "role": "reference",
+      "version": "v4",
+      "format": "szsd_workbook",
+      "root": "data_repo",
+      "path": "dictionary/szsd/master/Siamsil_SZSD_Master_Dictionary_75K_Zomi_Clean-v4.xlsx",
+      "sha256": "88b3b69a40f04cb3c178e1c1359621f6e8c8ab8cffd34e84ac6fada6457135d3",
+      "rights": "szsd_75k_v4"
     }
   }
 }

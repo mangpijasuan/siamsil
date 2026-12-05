@@ -17,6 +17,7 @@ from dictionary_sources import (  # type: ignore  # noqa: E402
     parse_ordbog_pages,
     read_learners_json,
     read_master_workbook,
+    read_szsd_workbook,
     read_standard_workbook,
     read_tongdot_tsv,
     split_alternatives,
@@ -66,6 +67,34 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual([i.source_issue_id for i in read.unlinked_issues], ["OI-000002"])
         self.assertNotIn("Overall decision", first.raw)
         self.assertNotIn("Correction required?", first.raw)
+
+    def test_szsd_workbook_keeps_full_zomi_text_status_and_provenance(self) -> None:
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Master Dictionary"
+        ws.append(["Entry ID", "Headword", "Part of speech", "Sense number", "Simple English definition",
+                   "Standard Zomi (Tedim Clean)", "Original Zomi", "Status", "Rules / Fixes Applied",
+                   "Burmese (reference only)", "Source File", "Source Reference"])
+        ws.append(["SZSD-000001", "example", "n.", 1, "A test.", "ZOMI_A; ZOMI_B", "ZOMI_OLD",
+                   "AI Draft (Pending Review)", "cleaned", "MY_A", "AI Draft (Derived)", "row 1"])
+        path = self.dir / "szsd.xlsx"
+        wb.save(path)
+
+        read = read_szsd_workbook(path)
+        self.assertEqual(len(read.records), 1)
+        record = read.records[0]
+        self.assertEqual(record.sense_number, 1)
+        self.assertEqual(record.equivalents, [("ctd", "equivalent", "ZOMI_A; ZOMI_B"),
+                                              ("my", "equivalent", "MY_A")])
+        self.assertEqual(record.raw["Status"], "AI Draft (Pending Review)")
+        self.assertEqual(record.raw["Original Zomi"], "ZOMI_OLD")
+        self.assertEqual(record.raw["Source File"], "AI Draft (Derived)")
+
+        ws.append(["SZSD-000001", "another", "n.", 1, None, "ZOMI_C", None, None, None,
+                   None, "AI Draft (Derived)", "row 2"])
+        wb.save(path)
+        with self.assertRaisesRegex(ValueError, "Duplicate SZSD Entry ID"):
+            read_szsd_workbook(path)
 
     def test_learners_json_reads_senses_examples_and_phrases(self) -> None:
         path = self.dir / "learners.json"

@@ -1,0 +1,11 @@
+# The project owner reviews everything by default (docs/GOVERNANCE.md).
+*                       @mangpijasuan
+
+# Rights, governance and release rules are the most sensitive files: always owner-reviewed.
+/data/                  @mangpijasuan
+/docs/DATA_RIGHTS.md    @mangpijasuan
+/docs/RIGHTS_POLICY.md  @mangpijasuan
+/docs/GOVERNANCE.md     @mangpijasuan
+/.github/               @mangpijasuan
+/backend/identity/      @mangpijasuan
+/backend/services/rights*.py @mangpijasuan

@@ -13,7 +13,7 @@ Scope: the application as it stands on `main` (cc03cc2), then in depth the parts
 | Application data | PostgreSQL with Alembic: users, sessions, roles, corpus review records, dictionary editorial tables, speech consent | Works; review and dictionary records are append-only with audit events |
 | Identity | OIDC (optional), roles learner, contributor, reviewer, editor, moderator, administrator | Works; no `owner` web role yet |
 | Frontend | Next.js: home, dictionary, translate, Bible, chat (Siamsil AI), learning, library, resources, profile, help, about | Works; **no review pages on `main`**. Draft PRs #68 (Review Center RBAC) and #72 (dictionary review form) are not merged |
-| Deploy | Railway / VPS guides, data bundle from private storage | Data-release workflow paused (by design) |
+| Deploy | Contabo + Coolify primary ([DEPLOY_COOLIFY.md](DEPLOY_COOLIFY.md)); VPS+Caddy fallback; data bundle from private R2 | Data-release workflow paused (by design) |
 | Rights | `data/rights.json`, per-use policy in draft PR #96 | Separate from review; unchanged here |
 
 ### Review and standardization tools that already work

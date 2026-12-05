@@ -1,31 +1,27 @@
-# Siamsil logo
+# Siamsil master brand
 
-Chosen by the project owner on 2026-11-19: the **quill-and-books mark** from the earlier logo, with today's **SIAMSIL** wordmark and **Technology Hub** tagline. The small icon is a simplified flat drawing of the same mark, so it stays clear at 16 pixels.
+The approved direction is a monochrome four-tile S emblem paired with the angular SIAMSIL wordmark. The emblem is preserved from the previous header; the wordmark is reconstructed as vector paths from the owner's reference. There is no `TECHNOLOGIES` subtitle or multicolored lettering.
 
-## Sources (do not edit)
+## Vector masters
 
-| File | What it is |
+| File | Purpose |
 |---|---|
-| `quill-books-logo-source.png` | The earlier logo, supplied by the owner. Only its quill-and-books mark (left part) is used. |
-| `wordmark-source.png` | The SIAMSIL / Technology Hub logo as it was before this change. Only its wordmark (right part) is used. |
-| `../../public/siamsil-mark.svg` | The icon: the quill and books drawn flat, on a navy tile. Vector, so it is the master for every icon size. |
+| `public/siamsil-s-emblem.svg` | Standalone French Navy S mark; also usable as an alpha mask |
+| `public/siamsil-wordmark.svg` | Angular SIAMSIL letterforms |
+| `public/siamsil-lockup-white.svg` | Horizontal transparent logo for navy or dark surfaces |
+| `public/siamsil-lockup-navy.svg` | Horizontal transparent logo for light surfaces |
+| `public/siamsil-mark.svg` | White emblem on French Navy app-icon tile |
 
-The two PNGs are used as they are: cropped and placed, never redrawn. If the original design files (SVG, AI or PDF) turn up, put them here and rebuild from them for sharper print.
+Use French Navy `#183153` and white `#FFFFFF` for the logo. Gold `#D4AF37` remains an interface accent, not a color inside the logo. Keep the emblem and wordmark proportions as supplied in the lockup; use the standalone emblem when space is limited. Do not add shadows, gradients, or a tagline to the master lockup.
 
-## Built files
+## Rebuild assets
 
-Run from `frontend/` (needs Pillow; the icon also needs the Playwright Chromium):
+With Python Pillow and the frontend's optional `sharp` dependency installed, run from `frontend/`:
 
 ```bash
 python3 scripts/build-brand.py
 ```
 
-| File | Use |
-|---|---|
-| `public/logo-lockup.png` | The lockup in white and gold on a transparent background: the navy top bar, sidebar and menu |
-| `public/logo-lockup-light.png` | The same with the white parts in navy: light pages, documents, print |
-| `public/logo-og.png` | 1200 x 630 link preview: the lockup on navy |
-| `public/logo.png` | 512 px app icon and touch icon |
-| `app/favicon.ico` | Browser-tab icon at 16, 32, 48 and 64 px, each rendered from the vector |
+The script generates both vector lockups, the app icon vector, `public/logo-lockup.png`, `public/logo-lockup-light.png`, the 1200 × 630 social preview `public/logo-og.png`, the 512 × 512 touch icon `public/logo.png`, and `app/favicon.ico` at 16, 32, 48 and 64 pixels.
 
-Colours: navy `#102746`, gold `#d9b36c`, ivory `#f8f4ea`.
+The older source PNGs and old wordmark files are retained for historical reference, but are no longer used by the header or generated assets. Update the vector masters, not generated files, when the owner approves a future brand revision.

@@ -185,6 +185,15 @@ def derivation_record(quality_report: Path, removals: Path) -> dict:
     }}
 
 
+WITHHELD_REASON = ("parallel corpus removed before packaging: its sources are machine-translated and still "
+                   "needs_review for display and commercial use (data/rights.json)")
+
+
+def withheld_record() -> dict:
+    """The corpus is left out of this bundle on purpose; check_derivation verifies the database holds none of it."""
+    return {"parallel_corpus": {"withheld": True, "reason": WITHHELD_REASON}}
+
+
 def approval_record(approved_by: str | None, approved_at: str | None) -> dict:
     """Recorded only when a person supplies both values. Nothing here, or in any AI step, approves a release."""
     if approved_by or approved_at:
@@ -236,19 +245,22 @@ def main() -> None:
                         help="declare an --eval-set frozen, tied to its exact SHA-256 (repeatable; needs --approved-by)")
     parser.add_argument("--quality-report", type=Path, help="build_language_db.py quality_report.json")
     parser.add_argument("--removals", type=Path, help="parallel-removals.jsonl from the same build")
+    parser.add_argument("--withhold-parallel-corpus", action="store_true",
+                        help="declare the parallel corpus withheld (package_data.py's default); no removal record needed")
     parser.add_argument("--approved-by", help="who approved this release (a person)")
     parser.add_argument("--approved-at", help="approval time, ISO 8601 UTC, e.g. 2026-11-30T09:00:00")
     args = parser.parse_args()
 
     extended = any((args.production, args.data_repo, args.export_manifest, args.no_exports, args.eval_set,
-                    args.quality_report, args.removals, args.approved_by, args.approved_at, args.freeze_eval_set))
+                    args.quality_report, args.removals, args.approved_by, args.approved_at, args.freeze_eval_set,
+                    args.withhold_parallel_corpus))
     try:
         if not extended:
             manifest = validate(args.bundle)
         else:
-            missing = [flag for flag, value in (
-                ("--data-repo", args.data_repo), ("--quality-report", args.quality_report),
-                ("--removals", args.removals)) if value is None]
+            corpus_flags = () if args.withhold_parallel_corpus else (
+                ("--quality-report", args.quality_report), ("--removals", args.removals))
+            missing = [flag for flag, value in (("--data-repo", args.data_repo), *corpus_flags) if value is None]
             if not (args.export_manifest or args.no_exports):
                 missing.append("--export-manifest or --no-exports")
             if args.production and not (args.approved_by and args.approved_at):
@@ -271,11 +283,12 @@ def main() -> None:
                 approval=approval_record(args.approved_by, args.approved_at),
                 exports=exports_record(args.export_manifest),
                 evaluation=evaluation_record(args.eval_set, frozen),
-                derivation=derivation_record(args.quality_report, args.removals),
+                derivation=(withheld_record() if args.withhold_parallel_corpus
+                            else derivation_record(args.quality_report, args.removals)),
             )
             with tempfile.TemporaryDirectory() as directory:
                 problems = contract.check_derivation(
-                    manifest, args.removals, extract_language_db(args.bundle, Path(directory)))
+                    manifest, args.removals or args.bundle, extract_language_db(args.bundle, Path(directory)))
             problems += contract.check_structure(manifest, strict=args.production)
             if problems:
                 sys.exit("release not written:\n  - " + "\n  - ".join(problems))
